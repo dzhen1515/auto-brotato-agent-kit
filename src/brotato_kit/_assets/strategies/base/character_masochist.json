@@ -1,0 +1,520 @@
+{
+  "character_id": "character_masochist",
+  "name": "Masochist (受虐狂)",
+  "traits": {
+    "positives": [
+      "每次受伤本波伤害 +5%",
+      "最大生命 +10",
+      "再生 +20",
+      "护甲 +8"
+    ],
+    "negatives": [
+      "基础伤害 -100%"
+    ],
+    "core_plan": "自残叠伤坦克流（尖刺盾/剪刀/拳头）：必买献血、血手等持续 1 伤道具自动叠加超高百分比伤害，主堆护甲、最大生命与再生，放弃闪避。"
+  },
+  "economy_rule": {
+    "mode": "balanced_spend",
+    "target_gold_reserve_by_wave": {
+      "W1-4": 0,
+      "W5-10": 0,
+      "W11-15": 0,
+      "W16-20": 0
+    },
+    "free_reroll_cap_by_wave": {
+      "W1-4": 4,
+      "W5-10": 4,
+      "W11-15": 4,
+      "W16-20": 4
+    }
+  },
+  "weapon_priority_by_wave": {
+    "starting_weapon": "weapon_spiky_shield_1",
+    "W1-4": {
+      "priority": [
+        {
+          "tier": "S",
+          "weapons": [
+            "weapon_spiky_shield",
+            "weapon_scissors",
+            "weapon_fist"
+          ],
+          "max_count": 6,
+          "reason": "尖刺盾直接吃超高护甲缩放，剪刀补吸血续航"
+        },
+        {
+          "tier": "A",
+          "weapons": [
+            "weapon_spear"
+          ],
+          "max_count": 6,
+          "reason": "同流派高阶/替补武器"
+        }
+      ],
+      "target_total_weapons": 6,
+      "combine_threshold": 6,
+      "min_gold_for_weapon_upgrade": 80,
+      "shop_order": "weapons_first_until_6"
+    },
+    "W5-10": {
+      "priority": [
+        {
+          "tier": "S",
+          "weapons": [
+            "weapon_spiky_shield",
+            "weapon_scissors",
+            "weapon_fist"
+          ],
+          "max_count": 6,
+          "reason": "尖刺盾直接吃超高护甲缩放，剪刀补吸血续航"
+        },
+        {
+          "tier": "A",
+          "weapons": [
+            "weapon_spear"
+          ],
+          "max_count": 6,
+          "reason": "同流派高阶/替补武器"
+        }
+      ],
+      "target_total_weapons": 6,
+      "combine_threshold": 6,
+      "min_gold_for_weapon_upgrade": 140,
+      "shop_order": "items_first_after_6_weapons"
+    },
+    "W11-15": {
+      "priority": [
+        {
+          "tier": "S",
+          "weapons": [
+            "weapon_spiky_shield",
+            "weapon_scissors",
+            "weapon_fist"
+          ],
+          "max_count": 6,
+          "reason": "尖刺盾直接吃超高护甲缩放，剪刀补吸血续航"
+        },
+        {
+          "tier": "A",
+          "weapons": [
+            "weapon_spear"
+          ],
+          "max_count": 6,
+          "reason": "同流派高阶/替补武器"
+        }
+      ],
+      "target_total_weapons": 6,
+      "combine_threshold": 6,
+      "min_gold_for_weapon_upgrade": 140,
+      "shop_order": "items_first_after_6_weapons"
+    },
+    "W16-20": {
+      "priority": [
+        {
+          "tier": "S",
+          "weapons": [
+            "weapon_spiky_shield",
+            "weapon_scissors",
+            "weapon_fist"
+          ],
+          "max_count": 6,
+          "reason": "尖刺盾直接吃超高护甲缩放，剪刀补吸血续航"
+        },
+        {
+          "tier": "A",
+          "weapons": [
+            "weapon_spear"
+          ],
+          "max_count": 6,
+          "reason": "同流派高阶/替补武器"
+        }
+      ],
+      "target_total_weapons": 6,
+      "combine_threshold": 6,
+      "min_gold_for_weapon_upgrade": 140,
+      "shop_order": "items_first_after_6_weapons"
+    }
+  },
+  "item_priority_by_wave": {
+    "global_ban": [
+      "item_weird_ghost",
+      "item_hourglass",
+      "item_broken_hourglass",
+      "item_sad_tomato",
+      "item_torture",
+      "item_peacock",
+      "item_shackles",
+      "item_handcuffs",
+      "item_glass_cannon",
+      "item_ghost_outfit",
+      "item_cloak",
+      "item_cape",
+      "item_bait"
+    ],
+    "W1-4": {
+      "S_must_buy": [
+        "item_blood_donation",
+        "item_bloody_hand",
+        "item_medikit",
+        "item_fairy",
+        "item_warrior_helmet",
+        "item_metal_plate",
+        "item_exoskeleton",
+        "item_tardigrade",
+        "item_leather_vest",
+        "item_duct_tape",
+        "item_cake",
+        "item_potato"
+      ],
+      "A_strong": [
+        "item_plant",
+        "item_mushroom",
+        "item_lemonade",
+        "item_estys_couch",
+        "item_sifds_relic",
+        "item_baby_gecko",
+        "item_alien_tongue",
+        "item_cute_monkey",
+        "item_baby_elephant",
+        "item_metal_detector",
+        "item_starfish",
+        "item_medikit",
+        "item_fairy"
+      ],
+      "B_conditional": [
+        {
+          "id": "item_terrified_onion",
+          "cond": "speed < 18",
+          "tier": 3
+        },
+        {
+          "id": "item_running_shoes",
+          "cond": "speed < 20",
+          "tier": 3
+        },
+        {
+          "id": "item_wings",
+          "cond": "speed < 24",
+          "tier": 3
+        },
+        {
+          "id": "item_metal_plate",
+          "cond": "speed >= 12",
+          "tier": 3
+        },
+        {
+          "id": "item_warrior_helmet",
+          "cond": "speed >= 15",
+          "tier": 3
+        }
+      ]
+    },
+    "W5-10": {
+      "S_must_buy": [
+        "item_blood_donation",
+        "item_bloody_hand",
+        "item_medikit",
+        "item_fairy",
+        "item_warrior_helmet",
+        "item_metal_plate",
+        "item_exoskeleton",
+        "item_tardigrade",
+        "item_leather_vest",
+        "item_duct_tape",
+        "item_cake",
+        "item_potato",
+        "item_chameleon",
+        "item_adrenaline",
+        "item_plant",
+        "item_mushroom"
+      ],
+      "A_strong": [
+        "item_plant",
+        "item_mushroom",
+        "item_lemonade",
+        "item_estys_couch",
+        "item_sifds_relic",
+        "item_baby_gecko",
+        "item_alien_tongue",
+        "item_cute_monkey",
+        "item_baby_elephant",
+        "item_metal_detector",
+        "item_starfish"
+      ],
+      "B_conditional": [
+        {
+          "id": "item_terrified_onion",
+          "cond": "speed < 18",
+          "tier": 3
+        },
+        {
+          "id": "item_running_shoes",
+          "cond": "speed < 20",
+          "tier": 3
+        },
+        {
+          "id": "item_wings",
+          "cond": "speed < 24",
+          "tier": 3
+        },
+        {
+          "id": "item_metal_plate",
+          "cond": "speed >= 12",
+          "tier": 3
+        },
+        {
+          "id": "item_warrior_helmet",
+          "cond": "speed >= 15",
+          "tier": 3
+        }
+      ]
+    },
+    "W11-15": {
+      "S_must_buy": [
+        "item_blood_donation",
+        "item_bloody_hand",
+        "item_medikit",
+        "item_fairy",
+        "item_warrior_helmet",
+        "item_metal_plate",
+        "item_exoskeleton",
+        "item_tardigrade",
+        "item_leather_vest",
+        "item_duct_tape",
+        "item_cake",
+        "item_potato",
+        "item_chameleon",
+        "item_adrenaline",
+        "item_jellyshield",
+        "item_plant",
+        "item_mushroom",
+        "item_vampire_tooth",
+        "item_tentacle"
+      ],
+      "A_strong": [
+        "item_plant",
+        "item_mushroom",
+        "item_lemonade",
+        "item_estys_couch",
+        "item_sifds_relic",
+        "item_baby_gecko",
+        "item_alien_tongue",
+        "item_cute_monkey",
+        "item_baby_elephant",
+        "item_metal_detector",
+        "item_starfish"
+      ],
+      "B_conditional": [
+        {
+          "id": "item_terrified_onion",
+          "cond": "speed < 18",
+          "tier": 3
+        },
+        {
+          "id": "item_running_shoes",
+          "cond": "speed < 20",
+          "tier": 3
+        },
+        {
+          "id": "item_wings",
+          "cond": "speed < 24",
+          "tier": 3
+        },
+        {
+          "id": "item_metal_plate",
+          "cond": "speed >= 12",
+          "tier": 3
+        },
+        {
+          "id": "item_warrior_helmet",
+          "cond": "speed >= 15",
+          "tier": 3
+        }
+      ]
+    },
+    "W16-20": {
+      "S_must_buy": [
+        "item_blood_donation",
+        "item_bloody_hand",
+        "item_medikit",
+        "item_fairy",
+        "item_warrior_helmet",
+        "item_metal_plate",
+        "item_exoskeleton",
+        "item_tardigrade",
+        "item_leather_vest",
+        "item_duct_tape",
+        "item_cake",
+        "item_potato",
+        "item_chameleon",
+        "item_adrenaline",
+        "item_jellyshield",
+        "item_plant",
+        "item_mushroom",
+        "item_vampire_tooth",
+        "item_tentacle"
+      ],
+      "A_strong": [
+        "item_plant",
+        "item_mushroom",
+        "item_lemonade",
+        "item_estys_couch",
+        "item_sifds_relic",
+        "item_baby_gecko",
+        "item_alien_tongue",
+        "item_cute_monkey",
+        "item_baby_elephant",
+        "item_metal_detector",
+        "item_starfish"
+      ],
+      "B_conditional": [
+        {
+          "id": "item_terrified_onion",
+          "cond": "speed < 18",
+          "tier": 3
+        },
+        {
+          "id": "item_running_shoes",
+          "cond": "speed < 20",
+          "tier": 3
+        },
+        {
+          "id": "item_wings",
+          "cond": "speed < 24",
+          "tier": 3
+        },
+        {
+          "id": "item_metal_plate",
+          "cond": "speed >= 12",
+          "tier": 3
+        },
+        {
+          "id": "item_warrior_helmet",
+          "cond": "speed >= 15",
+          "tier": 3
+        }
+      ]
+    }
+  },
+  "upgrade_stat_priority_by_wave": {
+    "W1-4": {
+      "order": [
+        "stat_armor",
+        "stat_max_hp",
+        "stat_hp_regeneration",
+        "stat_attack_speed",
+        "stat_melee_damage"
+      ],
+      "targets": {
+        "stat_max_hp": 32,
+        "stat_armor": 5,
+        "stat_speed": 10
+      }
+    },
+    "W5-10": {
+      "order": [
+        "stat_armor",
+        "stat_max_hp",
+        "stat_hp_regeneration",
+        "stat_attack_speed",
+        "stat_speed"
+      ],
+      "targets": {
+        "stat_armor": 22,
+        "stat_max_hp": 75,
+        "stat_hp_regeneration": 35,
+        "stat_speed": 15
+      }
+    },
+    "W11-15": {
+      "order": [
+        "stat_armor",
+        "stat_max_hp",
+        "stat_hp_regeneration",
+        "stat_attack_speed",
+        "stat_speed"
+      ],
+      "targets": {
+        "stat_armor": 32,
+        "stat_max_hp": 110,
+        "stat_hp_regeneration": 50,
+        "stat_speed": 20
+      }
+    },
+    "W16-20": {
+      "order": [
+        "stat_armor",
+        "stat_max_hp",
+        "stat_hp_regeneration",
+        "stat_attack_speed",
+        "stat_speed"
+      ],
+      "targets": {
+        "stat_max_hp": 105,
+        "stat_armor": 22,
+        "stat_dodge": 60,
+        "stat_speed": 22
+      }
+    }
+  },
+  "combat_policy_by_wave": {
+    "W1-4": {
+      "aggression": 0.7,
+      "kite_radius": 185,
+      "greed": 0.65,
+      "tree_priority": 0.3,
+      "prefer_stationary": false,
+      "small_mob_ignore": 0.8,
+      "mat_major_threat_limit": 5.5,
+      "stationary_threat_limit": 3.0,
+      "prefer_perimeter": false
+    },
+    "W5-10": {
+      "aggression": 0.65,
+      "kite_radius": 205,
+      "greed": 0.55,
+      "tree_priority": 0.25,
+      "prefer_stationary": false,
+      "small_mob_ignore": 0.75,
+      "mat_major_threat_limit": 4.8,
+      "stationary_threat_limit": 2.6,
+      "prefer_perimeter": false
+    },
+    "W11-15": {
+      "aggression": 0.5,
+      "kite_radius": 250,
+      "greed": 0.4,
+      "tree_priority": 0.12,
+      "prefer_stationary": false,
+      "small_mob_ignore": 0.65,
+      "mat_major_threat_limit": 3.8,
+      "stationary_threat_limit": 2.2,
+      "prefer_perimeter": false
+    },
+    "W16-20": {
+      "aggression": 0.4,
+      "kite_radius": 285,
+      "greed": 0.3,
+      "tree_priority": 0.08,
+      "prefer_stationary": false,
+      "small_mob_ignore": 0.6,
+      "mat_major_threat_limit": 3.0,
+      "stationary_threat_limit": 2.0,
+      "prefer_perimeter": false
+    },
+    "high_pressure_override": {
+      "waves": [
+        9,
+        11,
+        12,
+        14,
+        15,
+        17,
+        18,
+        20
+      ],
+      "kite_radius": 300,
+      "greed": 0.25
+    }
+  }
+}

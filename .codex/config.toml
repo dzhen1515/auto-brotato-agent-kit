@@ -1,0 +1,14 @@
+# Project-scoped Codex CLI MCP configuration (requires trusted project; older versions merge into ~/.codex/config.toml)
+[mcp_servers.brotato-controller]
+command = "uv"
+args = ["run", "--project", ".", "brotato-kit", "mcp", "controller"]
+startup_timeout_sec = 60
+tool_timeout_sec = 90
+env = { PYTHONUTF8 = "1" }
+
+[mcp_servers.brotato-rag]
+command = "uv"
+args = ["run", "--project", ".", "brotato-kit", "mcp", "rag"]
+startup_timeout_sec = 60
+tool_timeout_sec = 90
+env = { PYTHONUTF8 = "1" }

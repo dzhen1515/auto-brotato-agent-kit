@@ -1,0 +1,28 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "brotato-agent-kit"
+version = "0.5.5"
+description = "Portable, harness-agnostic Brotato autonomous agent, MCP servers (controller + offline SQLite FTS5 wiki search), and Godot ModLoader bridge"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "mcp>=2.3,<3",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.scripts]
+brotato-kit = "brotato_kit.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/brotato_kit"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

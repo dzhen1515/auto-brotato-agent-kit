@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "brotato-controller": {
+      "command": "uv",
+      "args": ["run", "--project", "${workspaceFolder}", "brotato-kit", "mcp", "controller"],
+      "env": {"PYTHONUTF8": "1"}
+    },
+    "brotato-rag": {
+      "command": "uv",
+      "args": ["run", "--project", "${workspaceFolder}", "brotato-kit", "mcp", "rag"],
+      "env": {"PYTHONUTF8": "1"}
+    }
+  }
+}

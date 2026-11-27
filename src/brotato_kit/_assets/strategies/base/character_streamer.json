@@ -1,0 +1,190 @@
+{
+  "character_id": "character_streamer",
+  "name": "Streamer (主播)",
+  "traits": {
+    "positives": [
+      "站立不动时每秒获得当前材料的 +3%（上限 +25/秒，持有约 833 金币封顶）",
+      "移动时 +40% 伤害、+40% 攻击速度",
+      "每拥有 1 座建筑（炮台/地雷/花园）获得 +2 护甲！"
+    ],
+    "negatives": [
+      "敌人材料掉落 -50% (gold_drops=-50)",
+      "每持有 15 材料 -1% 伤害 (nb_stat_scaled=15)",
+      "每持有 30 材料 -1% 移速 (nb_stat_scaled=30)"
+    ],
+    "core_plan": "【三段式精选淘金 + 护垫存钱罐复利 + 20 建筑高甲堡垒】利用免费刷新扩大至 26~30 次并分三段淘货：前 10 刷专淘 S++（护垫/存钱罐/沙发），中段专淘高质 S 级防御与高阶炮台（仙女/医疗包/土豆/皮衣/斗篷/披风/变色龙/激光与医疗炮台/缓步龟/翅膀），末段再补 A 级与武器；彻底告别开局第 1 刷买便宜散件错失神装，稳过 W11/15 精英与 W20 双 Boss！"
+  },
+  "economy_rule": {
+    "mode": "streamer_compound_interest",
+    "target_gold_reserve_by_wave": {
+      "W1-4": 0,
+      "W5-6": 120,
+      "W7-9": 180,
+      "W10-14": 280,
+      "W15-18": 280,
+      "W19-20": 0
+    },
+    "padding_gold_reserve_by_wave": {
+      "W1-4": 0,
+      "W5-6": 140,
+      "W7-9": 200,
+      "W10-14": 320,
+      "W15-18": 320,
+      "W19-20": 200
+    },
+    "note": "W5-6(120/140) → W7-9(180/200) → W10-18(280/320) 阶梯蓄水不断档，配合动态血闪护栏与 26~30 次三段式精选刷新，把每块钱都花在神装上！",
+    "free_reroll_cap_by_wave": {
+      "W1-4": 14,
+      "W5-10": 26,
+      "W11-15": 28,
+      "W16-20": 30
+    }
+  },
+  "weapon_priority_by_wave": {
+    "starting_weapon": "weapon_wrench_1",
+    "W1-4": {
+      "priority": [
+        {"tier": "S", "weapons": ["weapon_wrench"], "max_count": 9, "reason": "主力全图输出炮台，每把 = +2 护甲"},
+        {"tier": "S", "weapons": ["weapon_screwdriver"], "max_count": 4, "reason": "15g 超低价地雷（+2 护甲 + 高频 AoE 清群怪），速铺 8~10 把武器关键！"}
+      ],
+      "target_total_weapons": 10,
+      "combine_threshold": 11,
+      "min_gold_for_weapon_upgrade": 50,
+      "shop_order": "weapons_first_until_6"
+    },
+    "W5-10": {
+      "priority": [
+        {"tier": "S", "weapons": ["weapon_wrench"], "max_count": 10, "reason": "主力炮台群，保底 9~10 把武器(+20 护甲)，combine_threshold=10 自动合出 T2 燃烧/T3 激光/T4 火箭炮台！"},
+        {"tier": "S", "weapons": ["weapon_screwdriver"], "max_count": 4, "reason": "4 把螺丝刀铺满地雷阵稳清 W9-10 追逐者潮并提供 +8 建筑护甲"}
+      ],
+      "target_total_weapons": 13,
+      "combine_threshold": 10,
+      "min_gold_for_weapon_upgrade": 80,
+      "shop_order": "weapons_and_structures_first"
+    },
+    "W11-15": {
+      "priority": [
+        {"tier": "S", "weapons": ["weapon_wrench"], "max_count": 10, "reason": "combine_threshold=10 自动合出 T3 激光 / T4 火箭炮台并保持 10+ 建筑护甲"},
+        {"tier": "A", "weapons": ["weapon_screwdriver"], "max_count": 4, "reason": "限 4 把地雷辅助清场与护甲"}
+      ],
+      "target_total_weapons": 14,
+      "combine_threshold": 10,
+      "min_gold_for_weapon_upgrade": 90,
+      "shop_order": "items_first_after_10_weapons"
+    },
+    "W16-20": {
+      "priority": [
+        {"tier": "S", "weapons": ["weapon_wrench"], "max_count": 10, "reason": "合阶至 T4 火箭炮台并维持高建筑护甲"},
+        {"tier": "S", "weapons": ["weapon_excalibur", "weapon_potato_thrower"], "max_count": 6, "reason": "W16+ 护垫高血量决战双 Boss 的生命值倍率火力"},
+        {"tier": "B", "weapons": ["weapon_screwdriver"], "max_count": 4, "reason": "限 4 把地雷"}
+      ],
+      "target_total_weapons": 14,
+      "combine_threshold": 10,
+      "min_gold_for_weapon_upgrade": 100,
+      "shop_order": "items_first_after_10_weapons"
+    }
+  },
+  "item_priority_by_wave": {
+    "global_ban": [
+      "item_weird_ghost", "item_hourglass", "item_broken_hourglass", "item_sad_tomato",
+      "item_blood_donation", "item_bloody_hand", "item_magma_boots", "item_torture",
+      "item_bait", "item_peacock", "item_shackles", "item_handcuffs", "item_glass_cannon",
+      "item_celery_tea", "item_campfire", "item_snail", "item_helmet", "item_ugly_tooth",
+      "item_coffee", "item_wisdom", "item_glasses", "item_weird_food",
+      "item_fruit_basket", "item_mouse", "item_gentle_alien", "item_strange_book",
+      "item_alien_baby", "item_ghost_outfit", "item_stone_skin", "item_tyler", "item_fresh_meat"
+    ],
+    "W1-4": {
+      "S_plus_must_buy": ["item_padding", "item_piggy_bank", "item_estys_couch"],
+      "S_must_buy": ["item_tardigrade", "item_sifds_relic", "item_fairy", "item_medikit", "item_pocket_factory", "item_turret_healing", "item_medical_turret", "item_turret", "item_landmines", "item_potato", "item_leather_vest", "item_cloak", "item_cape", "item_chameleon", "item_jetpack", "item_jet_pack", "item_adrenaline", "item_shmoop"],
+      "A_strong": ["item_garden", "item_cake", "item_alien_worm", "item_extra_stomach", "item_metal_plate", "item_baby_gecko", "item_alien_tongue", "item_cute_monkey", "item_baby_elephant", "item_metal_detector", "item_tree", "item_lumberjack_shirt", "item_plant", "item_mushroom", "item_lemonade", "item_cog", "item_statue"],
+      "B_conditional": [
+        {"id": "item_wings", "cond": "speed < 24", "tier": 3},
+        {"id": "item_running_shoes", "cond": "speed < 24", "tier": 3},
+        {"id": "item_terrified_onion", "cond": "speed < 24", "tier": 3},
+        {"id": "item_beanie", "cond": "speed < 18", "tier": 3},
+        {"id": "item_alien_eyes", "cond": "max_hp >= 80", "tier": 3},
+        {"id": "item_spicy_sauce", "cond": "max_hp >= 80", "tier": 3}
+      ]
+    },
+    "W5-10": {
+      "S_plus_must_buy": ["item_padding", "item_piggy_bank", "item_estys_couch"],
+      "S_must_buy": ["item_tardigrade", "item_sifds_relic", "item_fairy", "item_medikit", "item_pocket_factory", "item_improved_tools", "item_turret_healing", "item_medical_turret", "item_turret_laser", "item_turret_flame", "item_turret", "item_landmines", "item_chameleon", "item_potato", "item_shmoop", "item_leather_vest", "item_cloak", "item_cape", "item_adrenaline", "item_jetpack", "item_jet_pack", "item_exoskeleton"],
+      "A_strong": ["item_garden", "item_cake", "item_alien_worm", "item_extra_stomach", "item_metal_plate", "item_toolbox", "item_cog", "item_statue", "item_infected_skin", "item_wandering_bot", "item_duct_tape", "item_baby_gecko", "item_alien_tongue", "item_cute_monkey", "item_baby_elephant", "item_metal_detector", "item_starfish", "item_tree", "item_lumberjack_shirt", "item_lemonade", "item_jellyshield", "item_alien_magic", "item_dynamite"],
+      "B_conditional": [
+        {"id": "item_alien_eyes", "cond": "max_hp >= 80", "tier": 3},
+        {"id": "item_spicy_sauce", "cond": "max_hp >= 80", "tier": 3},
+        {"id": "item_plant", "cond": "regen < 20", "tier": 3},
+        {"id": "item_mushroom", "cond": "regen < 20", "tier": 3},
+        {"id": "item_wings", "cond": "speed < 26", "tier": 3},
+        {"id": "item_running_shoes", "cond": "speed < 24", "tier": 3},
+        {"id": "item_terrified_onion", "cond": "speed < 24", "tier": 3},
+        {"id": "item_beanie", "cond": "speed < 18", "tier": 3}
+      ]
+    },
+    "W11-15": {
+      "S_plus_must_buy": ["item_padding", "item_estys_couch", "item_piggy_bank", "item_tardigrade"],
+      "S_must_buy": ["item_sifds_relic", "item_fairy", "item_medikit", "item_improved_tools", "item_turret_healing", "item_medical_turret", "item_turret_laser", "item_turret_flame", "item_turret", "item_landmines", "item_chameleon", "item_exoskeleton", "item_potato", "item_shmoop", "item_leather_vest", "item_cloak", "item_cape", "item_adrenaline", "item_jetpack", "item_jet_pack", "item_alien_magic", "item_infected_skin"],
+      "A_strong": ["item_garden", "item_cake", "item_alien_worm", "item_extra_stomach", "item_metal_plate", "item_toolbox", "item_wandering_bot", "item_duct_tape", "item_baby_gecko", "item_alien_tongue", "item_cute_monkey", "item_baby_elephant", "item_metal_detector", "item_starfish", "item_cog", "item_jellyshield", "item_dynamite"],
+      "B_conditional": [
+        {"id": "item_alien_eyes", "cond": "max_hp >= 80", "tier": 3},
+        {"id": "item_spicy_sauce", "cond": "max_hp >= 80", "tier": 3},
+        {"id": "item_plant", "cond": "regen < 26", "tier": 3},
+        {"id": "item_mushroom", "cond": "regen < 26", "tier": 3},
+        {"id": "item_wings", "cond": "speed < 28", "tier": 3},
+        {"id": "item_running_shoes", "cond": "speed < 26", "tier": 3},
+        {"id": "item_terrified_onion", "cond": "speed < 26", "tier": 3},
+        {"id": "item_beanie", "cond": "speed < 18", "tier": 3}
+      ]
+    },
+    "W16-20": {
+      "S_plus_must_buy": ["item_padding", "item_estys_couch", "item_tardigrade"],
+      "S_must_buy": ["item_sifds_relic", "item_alien_eyes", "item_spicy_sauce", "item_infected_skin", "item_medikit", "item_fairy", "item_exoskeleton", "item_turret_healing", "item_medical_turret", "item_turret_laser", "item_turret_flame", "item_turret", "item_improved_tools", "item_chameleon", "item_potato", "item_shmoop", "item_leather_vest", "item_cloak", "item_cape", "item_adrenaline", "item_jellyshield", "item_jetpack", "item_jet_pack", "item_alien_magic"],
+      "A_strong": ["item_garden", "item_cake", "item_alien_worm", "item_extra_stomach", "item_metal_plate", "item_baby_gecko", "item_alien_tongue", "item_cute_monkey", "item_baby_elephant", "item_landmines", "item_cog", "item_toolbox", "item_plant", "item_mushroom", "item_dynamite", "item_duct_tape"],
+      "B_conditional": [
+        {"id": "item_wings", "cond": "speed < 30", "tier": 3},
+        {"id": "item_running_shoes", "cond": "speed < 28", "tier": 3},
+        {"id": "item_terrified_onion", "cond": "speed < 26", "tier": 3}
+      ]
+    }
+  },
+  "upgrade_stat_priority_by_wave": {
+    "W1-4": {
+      "order": ["stat_speed", "stat_max_hp", "stat_dodge", "stat_hp_regeneration", "stat_engineering", "stat_armor"],
+      "targets": {"stat_speed": 18, "stat_max_hp": 36, "stat_dodge": 18, "stat_hp_regeneration": 8, "stat_engineering": 14, "stat_armor": 4},
+      "note": "前期先冲 18% 移速彻底解锁主播高留钱生息档与弹幕躲避能力，同步堆血量与闪避！",
+      "free_reroll_below_rank": 4
+    },
+    "W5-10": {
+      "order": ["stat_max_hp", "stat_dodge", "stat_speed", "stat_hp_regeneration", "stat_engineering", "stat_armor"],
+      "targets": {"stat_max_hp": 58, "stat_dodge": 36, "stat_speed": 20, "stat_hp_regeneration": 15, "stat_engineering": 20, "stat_armor": 10},
+      "free_reroll_below_rank": 4
+    },
+    "W11-15": {
+      "order": ["stat_max_hp", "stat_dodge", "stat_hp_regeneration", "stat_speed", "stat_armor", "stat_engineering"],
+      "targets": {"stat_max_hp": 150, "stat_dodge": 60, "stat_hp_regeneration": 32, "stat_speed": 28, "stat_armor": 16, "stat_engineering": 36},
+      "free_reroll_below_rank": 4
+    },
+    "W16-20": {
+      "order": ["stat_max_hp", "stat_dodge", "stat_hp_regeneration", "stat_armor", "stat_speed", "stat_engineering"],
+      "targets": {"stat_max_hp": 190, "stat_dodge": 60, "stat_hp_regeneration": 40, "stat_armor": 22, "stat_speed": 30, "stat_engineering": 46},
+      "free_reroll_below_rank": 4
+    }
+  },
+  "combat_policy_by_wave": {
+    "W1-4": {"aggression": 0.30, "kite_radius": 180, "greed": 0.45, "tree_priority": 0.25, "prefer_stationary": true, "small_mob_ignore": 0.85, "mat_major_threat_limit": 5.5, "stationary_threat_limit": 3.8, "prefer_perimeter": false},
+    "W5-10": {"aggression": 0.25, "kite_radius": 195, "greed": 0.16, "tree_priority": 0.10, "prefer_stationary": true, "small_mob_ignore": 0.85, "mat_major_threat_limit": 3.6, "stationary_threat_limit": 3.4, "prefer_perimeter": false},
+    "W11-15": {"aggression": 0.20, "kite_radius": 285, "greed": 0.10, "tree_priority": 0.05, "prefer_stationary": true, "small_mob_ignore": 0.60, "mat_major_threat_limit": 2.6, "stationary_threat_limit": 1.4, "prefer_perimeter": false},
+    "W16-19": {"aggression": 0.20, "kite_radius": 295, "greed": 0.08, "tree_priority": 0.05, "prefer_stationary": true, "small_mob_ignore": 0.60, "mat_major_threat_limit": 2.5, "stationary_threat_limit": 1.5, "prefer_perimeter": false},
+    "W20-20": {"aggression": 0.20, "kite_radius": 315, "greed": 0.06, "tree_priority": 0.0, "prefer_stationary": false, "small_mob_ignore": 0.65, "mat_major_threat_limit": 2.4, "stationary_threat_limit": 1.5, "prefer_perimeter": false},
+    "high_pressure_override": {
+      "waves": [15, 20],
+      "prefer_stationary": false,
+      "kite_radius": 310,
+      "greed": 0.06,
+      "tree_priority": 0.0,
+      "mat_major_threat_limit": 2.4
+    },
+    "note": "W1-14 与 W16-19 全程站桩复利印钞（遇大怪/弹幕自动触发 12 方向间隙闪避），W15 巨像/精英波与 W20 双 Boss 切全机动拉扯风筝！"
+  }
+}

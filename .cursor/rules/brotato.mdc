@@ -1,0 +1,5 @@
+---
+description: Brotato Agent Kit project rules
+alwaysApply: true
+---
+Follow `AGENTS.md` in the repository root for all setup, MCP orchestration, and gameplay workflows.

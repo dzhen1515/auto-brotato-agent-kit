@@ -1,0 +1,165 @@
+{
+  "character_id": "character_entrepreneur",
+  "name": "Entrepreneur (企业家)",
+  "traits": {
+    "positives": [
+      "商店道具/武器价格 -25% (items_price=-25)",
+      "收获属性修正 +50% (stat_harvesting gains +50%)",
+      "回收道具/武器收益 +25% (recycling_gains=+25)"
+    ],
+    "negatives": [
+      "每波开始时失去 100% 未花费材料 (gain_pct_gold_start_wave=-100)",
+      "伤害属性修正 -50% (stat_percent_damage gains -50%)"
+    ],
+    "core_plan": "扳手+螺丝刀工程流（8~10 把武器封顶防挤占防御预算）。移速道具按 speed<20 条件限购防溢出，W5-10 全面倾斜 护甲(14+) / 血量(60+) / 闪避(36%+) / 再生(16+) / 移速(18) 五维均衡达标，稳过 W11 精英与 W20 双 Boss。移除对企业家无效的 Padding 与 Strange Book。"
+  },
+  "economy_rule": {
+    "mode": "spend_all_every_wave",
+    "target_gold_reserve_by_wave": {
+      "W1-4": 0,
+      "W5-10": 0,
+      "W11-15": 0,
+      "W16-20": 0
+    },
+    "free_reroll_cap_by_wave": {
+      "W1-4": 10,
+      "W5-10": 10,
+      "W11-15": 10,
+      "W16-20": 10
+    }
+  },
+  "weapon_priority_by_wave": {
+    "starting_weapon": "weapon_wrench_1",
+    "W1-4": {
+      "priority": [
+        {"tier": "S", "weapons": ["weapon_wrench"], "max_count": 7, "reason": "生成炮台，清怪最稳、完全不受 -50% 伤害影响"},
+        {"tier": "A", "weapons": ["weapon_screwdriver"], "max_count": 3, "reason": "限 3 把爆炸地雷补 AoE，留槽给高阶炮台扳手"}
+      ],
+      "target_total_weapons": 8,
+      "combine_threshold": 9,
+      "min_gold_for_weapon_upgrade": 120,
+      "shop_order": "weapons_first_until_6"
+    },
+    "W5-10": {
+      "priority": [
+        {"tier": "S", "weapons": ["weapon_wrench"], "max_count": 8, "reason": "主力合阶 T3/T4 激光/火箭炮台稳杀精英与大怪"},
+        {"tier": "A", "weapons": ["weapon_screwdriver"], "max_count": 3, "reason": "限 3 把爆炸地雷清第 9 波怪潮"}
+      ],
+      "target_total_weapons": 9,
+      "combine_threshold": 9,
+      "min_gold_for_weapon_upgrade": 160,
+      "shop_order": "items_first_after_8_weapons"
+    },
+    "W11-15": {
+      "priority": [
+        {"tier": "S", "weapons": ["weapon_wrench", "weapon_screwdriver"], "max_count": 10, "reason": "优先买满五维防御，末次刷新余钱再合成 T3/T4 激光/火箭炮台"}
+      ],
+      "target_total_weapons": 10,
+      "combine_threshold": 10,
+      "min_gold_for_weapon_upgrade": 220,
+      "shop_order": "items_first_after_10_weapons"
+    },
+    "W16-20": {
+      "priority": [
+        {"tier": "A", "weapons": ["weapon_wrench", "weapon_screwdriver"], "max_count": 11, "reason": "仅防御满标后花剩余零钱合成 T4 武器，绝不留钱进波"}
+      ],
+      "target_total_weapons": 11,
+      "combine_threshold": 11,
+      "min_gold_for_weapon_upgrade": 240,
+      "shop_order": "items_first_after_10_weapons"
+    }
+  },
+  "item_priority_by_wave": {
+    "global_ban": [
+      "item_weird_ghost", "item_hourglass", "item_broken_hourglass", "item_sad_tomato",
+      "item_blood_donation", "item_bloody_hand", "item_magma_boots", "item_torture",
+      "item_bait", "item_peacock", "item_shackles", "item_handcuffs", "item_glass_cannon",
+      "item_celery_tea", "item_piggy_bank", "item_bag", "item_padding", "item_strange_book",
+      "item_campfire", "item_snail", "item_helmet", "item_ugly_tooth", "item_barricade",
+      "item_coffee", "item_clover", "item_lucky_charm",
+      "item_wisdom", "item_dynamite", "item_glasses", "item_weird_food", "item_fruit_basket",
+      "item_mouse", "item_gentle_alien", "item_alien_baby"
+    ],
+    "W1-4": {
+      "S_must_buy": ["item_tardigrade", "item_sifds_relic", "item_metal_detector", "item_turret", "item_pocket_factory", "item_landmines", "item_recycling_machine", "item_fertilizer", "item_tractor", "item_crown", "item_cake", "item_potato", "item_duct_tape", "item_leather_vest", "item_plant", "item_mushroom", "item_alien_worm"],
+      "A_strong": ["item_baby_gecko", "item_alien_tongue", "item_cute_monkey", "item_baby_elephant", "item_tree", "item_lumberjack_shirt", "item_lemonade", "item_garden", "item_fresh_meat", "item_cloak", "item_cape", "item_chameleon"],
+      "B_conditional": [
+        {"id": "item_coupon", "cond": "wave <= 4"},
+        {"id": "item_terrified_onion", "cond": "speed < 18", "tier": 3},
+        {"id": "item_running_shoes", "cond": "speed < 18", "tier": 3},
+        {"id": "item_wings", "cond": "speed < 20", "tier": 3},
+        {"id": "item_beanie", "cond": "speed < 14", "tier": 3},
+        {"id": "item_cog", "cond": "wave >= 3", "note": "+4 工程但 -4% 伤害，工程流纯赚"}
+      ]
+    },
+    "W5-10": {
+      "S_must_buy": ["item_tardigrade", "item_sifds_relic", "item_metal_detector", "item_pocket_factory", "item_improved_tools", "item_turret_healing", "item_medical_turret", "item_turret_laser", "item_turret_flame", "item_leather_vest", "item_duct_tape", "item_exoskeleton", "item_cloak", "item_cape", "item_chameleon", "item_adrenaline", "item_medikit", "item_cake", "item_potato", "item_plant", "item_mushroom", "item_alien_worm", "item_shmoop", "item_extra_stomach", "item_jetpack", "item_jet_pack", "item_jellyshield", "item_recycling_machine", "item_toolbox", "item_cog", "item_wandering_bot"],
+      "A_strong": ["item_baby_gecko", "item_alien_tongue", "item_cute_monkey", "item_baby_elephant", "item_turret", "item_landmines", "item_garden", "item_tyler", "item_lemonade", "item_fresh_meat", "item_alien_baby", "item_alien_magic"],
+      "B_conditional": [
+        {"id": "item_metal_plate", "cond": "speed >= 12", "tier": 3, "note": "护甲+2 防 W11 精英"},
+        {"id": "item_warrior_helmet", "cond": "speed >= 15", "tier": 3, "note": "护甲+3 HP+5"},
+        {"id": "item_ghost_outfit", "cond": "armor >= 6", "tier": 2, "note": "+5% 闪避"},
+        {"id": "item_terrified_onion", "cond": "speed < 20", "tier": 3},
+        {"id": "item_running_shoes", "cond": "speed < 20", "tier": 3},
+        {"id": "item_wings", "cond": "speed < 22", "tier": 3},
+        {"id": "item_beanie", "cond": "speed < 16", "tier": 3},
+        {"id": "item_fertilizer", "cond": "wave <= 7"},
+        {"id": "item_tractor", "cond": "wave <= 7"}
+      ]
+    },
+    "W11-15": {
+      "S_must_buy": ["item_tardigrade", "item_sifds_relic", "item_improved_tools", "item_turret_healing", "item_medical_turret", "item_turret_laser", "item_turret_flame", "item_medikit", "item_fairy", "item_exoskeleton", "item_leather_vest", "item_duct_tape", "item_cloak", "item_cape", "item_chameleon", "item_adrenaline", "item_potato", "item_cake", "item_plant", "item_mushroom", "item_alien_worm", "item_jetpack", "item_jet_pack", "item_jellyshield", "item_toolbox"],
+      "A_strong": ["item_baby_gecko", "item_alien_tongue", "item_cute_monkey", "item_baby_elephant", "item_metal_detector", "item_garden", "item_turret", "item_tyler", "item_landmines", "item_cog", "item_wandering_bot", "item_shmoop", "item_extra_stomach", "item_alien_baby", "item_alien_magic", "item_fried_rice"],
+      "B_conditional": [
+        {"id": "item_metal_plate", "cond": "speed >= 16", "tier": 3},
+        {"id": "item_warrior_helmet", "cond": "speed >= 18", "tier": 3},
+        {"id": "item_ghost_outfit", "cond": "armor >= 10", "tier": 2},
+        {"id": "item_terrified_onion", "cond": "speed < 24", "tier": 3},
+        {"id": "item_running_shoes", "cond": "speed < 24", "tier": 3},
+        {"id": "item_wings", "cond": "speed < 26", "tier": 3}
+      ]
+    },
+    "W16-20": {
+      "S_must_buy": ["item_tardigrade", "item_sifds_relic", "item_medikit", "item_fairy", "item_exoskeleton", "item_turret_healing", "item_medical_turret", "item_turret_laser", "item_improved_tools", "item_leather_vest", "item_duct_tape", "item_cloak", "item_cape", "item_chameleon", "item_adrenaline", "item_potato", "item_cake", "item_jellyshield", "item_jetpack", "item_jet_pack"],
+      "A_strong": ["item_baby_gecko", "item_alien_tongue", "item_cute_monkey", "item_turret", "item_turret_flame", "item_tyler", "item_cog", "item_toolbox", "item_plant", "item_mushroom", "item_alien_worm", "item_shmoop", "item_alien_baby"],
+      "B_conditional": [
+        {"id": "item_metal_plate", "cond": "speed >= 18"},
+        {"id": "item_warrior_helmet", "cond": "speed >= 20"},
+        {"id": "item_ghost_outfit", "cond": "armor >= 14"},
+        {"id": "item_wings", "cond": "speed < 28"},
+        {"id": "item_running_shoes", "cond": "speed < 26"}
+      ]
+    }
+  },
+  "upgrade_stat_priority_by_wave": {
+    "W1-4": {
+      "order": ["stat_harvesting", "stat_armor", "stat_max_hp", "stat_speed", "stat_dodge", "stat_hp_regeneration", "stat_engineering"],
+      "targets": {"stat_harvesting": 28, "stat_armor": 6, "stat_max_hp": 28, "stat_speed": 12, "stat_dodge": 15, "stat_hp_regeneration": 6, "stat_engineering": 10},
+      "note": "绝对不点 stat_percent_damage 与 stat_attack_speed（炮台不吃）",
+      "free_reroll_below_rank": 6
+    },
+    "W5-10": {
+      "order": ["stat_max_hp", "stat_armor", "stat_dodge", "stat_hp_regeneration", "stat_speed", "stat_engineering"],
+      "targets": {"stat_max_hp": 66, "stat_armor": 14, "stat_dodge": 36, "stat_hp_regeneration": 16, "stat_speed": 18, "stat_engineering": 20},
+      "note": "W5-10 五维均衡达标（血量66+ 护甲14+ 闪避36%+ 再生16+ 移速18），杜绝 W13 脆皮暴毙",
+      "free_reroll_below_rank": 6
+    },
+    "W11-15": {
+      "order": ["stat_max_hp", "stat_dodge", "stat_armor", "stat_hp_regeneration", "stat_speed", "stat_engineering"],
+      "targets": {"stat_max_hp": 96, "stat_dodge": 55, "stat_armor": 20, "stat_hp_regeneration": 26, "stat_speed": 22, "stat_engineering": 34},
+      "free_reroll_below_rank": 6
+    },
+    "W16-20": {
+      "order": ["stat_dodge", "stat_max_hp", "stat_armor", "stat_hp_regeneration", "stat_speed", "stat_engineering"],
+      "targets": {"stat_max_hp": 120, "stat_dodge": 60, "stat_armor": 26, "stat_hp_regeneration": 34, "stat_speed": 25, "stat_engineering": 48},
+      "free_reroll_below_rank": 6
+    }
+  },
+  "combat_policy_by_wave": {
+    "W1-4": {"aggression": 0.40, "kite_radius": 265, "greed": 0.70, "tree_priority": 0.35, "prefer_stationary": false, "small_mob_ignore": 0.78, "mat_major_threat_limit": 6.0, "stationary_threat_limit": 2.8, "prefer_perimeter": false},
+    "W5-10": {"aggression": 0.35, "kite_radius": 290, "greed": 0.65, "tree_priority": 0.25, "prefer_stationary": false, "small_mob_ignore": 0.78, "mat_major_threat_limit": 5.5, "stationary_threat_limit": 2.5, "prefer_perimeter": false},
+    "W11-15": {"aggression": 0.25, "kite_radius": 330, "greed": 0.45, "tree_priority": 0.10, "prefer_stationary": false, "small_mob_ignore": 0.75, "mat_major_threat_limit": 4.2, "stationary_threat_limit": 2.2, "prefer_perimeter": false},
+    "W16-20": {"aggression": 0.20, "kite_radius": 350, "greed": 0.30, "tree_priority": 0.08, "prefer_stationary": false, "small_mob_ignore": 0.75, "mat_major_threat_limit": 3.2, "stationary_threat_limit": 2.0, "prefer_perimeter": false},
+    "high_pressure_override": {"waves": [9, 11, 12, 14, 15, 17, 18, 20], "kite_radius": 350, "greed": 0.35, "mat_major_threat_limit": 3.5, "tree_priority": 0.08}
+  }
+}

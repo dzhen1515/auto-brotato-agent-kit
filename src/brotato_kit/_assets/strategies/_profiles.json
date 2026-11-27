@@ -1,0 +1,726 @@
+{
+  "schema": 1,
+  "profiles": {
+    "character_mutant": {
+      "archetype": "ranged",
+      "start_weapons": [
+        "weapon_smg_1",
+        "weapon_double_barrel_shotgun_1",
+        "weapon_revolver_1"
+      ],
+      "shop_weapons": [
+        "smg",
+        "shotgun",
+        "revolver",
+        "shredder",
+        "minigun",
+        "gatling",
+        "chain_gun",
+        "sniper"
+      ]
+    },
+    "character_generalist": {
+      "archetype": "hybrid",
+      "start_weapons": [
+        "weapon_double_barrel_shotgun_1",
+        "weapon_slingshot_1",
+        "weapon_spear_1"
+      ],
+      "shop_weapons": [
+        "shotgun",
+        "smg",
+        "slingshot",
+        "revolver",
+        "spear",
+        "stick",
+        "cacti_club",
+        "sword"
+      ]
+    },
+    "character_loud": {
+      "archetype": "ranged",
+      "start_weapons": [
+        "weapon_smg_1",
+        "weapon_double_barrel_shotgun_1",
+        "weapon_slingshot_1",
+        "weapon_spear_1"
+      ],
+      "shop_weapons": [
+        "smg",
+        "shotgun",
+        "revolver",
+        "shredder",
+        "minigun",
+        "slingshot"
+      ]
+    },
+    "character_multitasker": {
+      "archetype": "melee",
+      "start_weapons": [
+        "weapon_stick_1",
+        "weapon_spear_1"
+      ],
+      "shop_weapons": [
+        "stick"
+      ]
+    },
+    "character_wildling": {
+      "archetype": "ranged",
+      "start_weapons": [
+        "weapon_slingshot_1",
+        "weapon_stick_1"
+      ],
+      "shop_weapons": [
+        "slingshot",
+        "stick",
+        "spear"
+      ]
+    },
+    "character_pacifist": {
+      "archetype": "pacifist",
+      "start_weapons": [
+        "weapon_hand_1"
+      ],
+      "shop_weapons": [
+        "hand",
+        "taser"
+      ]
+    },
+    "character_gladiator": {
+      "archetype": "melee",
+      "start_weapons": [
+        "weapon_spear_1",
+        "weapon_ghost_axe_1",
+        "weapon_cacti_club_1"
+      ],
+      "shop_weapons": [
+        "spear",
+        "sword",
+        "axe",
+        "cacti_club",
+        "fist",
+        "knife",
+        "dagger",
+        "scissors",
+        "hammer",
+        "jousting_lance",
+        "claw"
+      ]
+    },
+    "character_sick": {
+      "archetype": "ranged",
+      "start_weapons": [
+        "weapon_smg_1",
+        "weapon_slingshot_1"
+      ],
+      "shop_weapons": [
+        "smg",
+        "shotgun",
+        "revolver",
+        "slingshot",
+        "minigun",
+        "medical_gun"
+      ]
+    },
+    "character_farmer": {
+      "archetype": "melee",
+      "start_weapons": [
+        "weapon_pruner_1",
+        "weapon_stick_1",
+        "weapon_spear_1"
+      ],
+      "shop_weapons": [
+        "pruner",
+        "spear",
+        "stick",
+        "sickle"
+      ]
+    },
+    "character_speedy": {
+      "archetype": "melee",
+      "start_weapons": [
+        "weapon_shuriken_1",
+        "weapon_spear_1",
+        "weapon_jousting_lance_1"
+      ],
+      "shop_weapons": [
+        "shuriken",
+        "spear",
+        "jousting_lance",
+        "sword",
+        "knife"
+      ]
+    },
+    "character_entrepreneur": {
+      "archetype": "engineering",
+      "start_weapons": [
+        "weapon_wrench_1",
+        "weapon_pruner_1",
+        "weapon_smg_1"
+      ],
+      "shop_weapons": [
+        "wrench",
+        "screwdriver"
+      ]
+    },
+    "character_engineer": {
+      "archetype": "engineering",
+      "start_weapons": [
+        "weapon_wrench_1",
+        "weapon_screwdriver_1"
+      ],
+      "shop_weapons": [
+        "wrench",
+        "screwdriver"
+      ]
+    },
+    "character_explorer": {
+      "archetype": "engineering",
+      "start_weapons": [
+        "weapon_wrench_1",
+        "weapon_stick_1",
+        "weapon_screwdriver_1"
+      ],
+      "shop_weapons": [
+        "wrench",
+        "screwdriver",
+        "stick"
+      ]
+    },
+    "character_doctor": {
+      "archetype": "ranged",
+      "start_weapons": [
+        "weapon_medical_gun_1",
+        "weapon_scissors_1"
+      ],
+      "shop_weapons": [
+        "medical_gun",
+        "scissors",
+        "circular_saw"
+      ]
+    },
+    "character_hunter": {
+      "archetype": "ranged",
+      "start_weapons": [
+        "weapon_crossbow_1",
+        "weapon_double_barrel_shotgun_1"
+      ],
+      "shop_weapons": [
+        "crossbow",
+        "sniper",
+        "shotgun",
+        "smg",
+        "revolver",
+        "minigun"
+      ]
+    },
+    "character_artificer": {
+      "archetype": "ranged",
+      "start_weapons": [
+        "weapon_shredder_1",
+        "weapon_sticky_grenade_1",
+        "weapon_plank_1"
+      ],
+      "shop_weapons": [
+        "shredder",
+        "rocket_launcher",
+        "nuclear_launcher",
+        "sticky_grenade",
+        "plank",
+        "plasma_sledge"
+      ]
+    },
+    "character_arms_dealer": {
+      "archetype": "arms_dealer",
+      "start_weapons": [
+        "weapon_pistol_1"
+      ],
+      "shop_weapons": [
+        "smg",
+        "shotgun",
+        "revolver",
+        "shredder",
+        "slingshot",
+        "laser",
+        "pistol",
+        "crossbow",
+        "spear",
+        "sword",
+        "stick",
+        "knife",
+        "axe",
+        "fist",
+        "minigun"
+      ]
+    },
+    "character_streamer": {
+      "archetype": "engineering",
+      "start_weapons": [
+        "weapon_wrench_1",
+        "weapon_screwdriver_1",
+        "weapon_stick_1"
+      ],
+      "shop_weapons": [
+        "wrench",
+        "screwdriver"
+      ],
+      "prefer_stationary": true
+    },
+    "character_cyborg": {
+      "archetype": "ranged",
+      "start_weapons": [
+        "weapon_smg_1",
+        "weapon_wrench_1",
+        "weapon_double_barrel_shotgun_1"
+      ],
+      "shop_weapons": [
+        "smg",
+        "minigun",
+        "shotgun",
+        "revolver",
+        "wrench",
+        "screwdriver"
+      ]
+    },
+    "character_glutton": {
+      "archetype": "melee",
+      "start_weapons": [
+        "weapon_pruner_1",
+        "weapon_shredder_1"
+      ],
+      "shop_weapons": [
+        "pruner",
+        "shredder",
+        "rocket_launcher",
+        "spear",
+        "sword"
+      ]
+    },
+    "character_jack": {
+      "archetype": "ranged",
+      "start_weapons": [
+        "weapon_laser_gun_1",
+        "weapon_revolver_1",
+        "weapon_spear_1"
+      ],
+      "shop_weapons": [
+        "laser_gun",
+        "revolver",
+        "smg",
+        "shotgun",
+        "sniper",
+        "minigun",
+        "obliterator"
+      ]
+    },
+    "character_lich": {
+      "archetype": "ranged",
+      "start_weapons": [
+        "weapon_smg_1",
+        "weapon_medical_gun_1",
+        "weapon_scissors_1"
+      ],
+      "shop_weapons": [
+        "smg",
+        "medical_gun",
+        "shotgun",
+        "revolver",
+        "scissors"
+      ]
+    },
+    "character_apprentice": {
+      "archetype": "ranged",
+      "start_weapons": [
+        "weapon_smg_1",
+        "weapon_slingshot_1",
+        "weapon_ghost_flint_1"
+      ],
+      "shop_weapons": [
+        "smg",
+        "shotgun",
+        "revolver",
+        "slingshot",
+        "minigun",
+        "ghost_flint"
+      ]
+    },
+    "character_cryptid": {
+      "archetype": "melee",
+      "start_weapons": [
+        "weapon_pruner_1",
+        "weapon_stick_1",
+        "weapon_ghost_axe_1"
+      ],
+      "shop_weapons": [
+        "pruner",
+        "stick",
+        "spear",
+        "sword",
+        "ghost_axe"
+      ],
+      "tree_priority": 0.05
+    },
+    "character_fisherman": {
+      "archetype": "melee",
+      "start_weapons": [
+        "weapon_spear_1",
+        "weapon_stick_1",
+        "weapon_pistol_1"
+      ],
+      "shop_weapons": [
+        "spear",
+        "stick",
+        "sword",
+        "shredder",
+        "shotgun",
+        "smg"
+      ]
+    },
+    "character_golem": {
+      "archetype": "ranged",
+      "start_weapons": [
+        "weapon_revolver_1",
+        "weapon_pistol_1",
+        "weapon_stick_1"
+      ],
+      "shop_weapons": [
+        "smg",
+        "shotgun",
+        "revolver",
+        "slingshot",
+        "shredder",
+        "minigun",
+        "pistol"
+      ],
+      "no_heal": true
+    },
+    "character_renegade": {
+      "archetype": "ranged",
+      "start_weapons": [
+        "weapon_smg_1",
+        "weapon_revolver_1",
+        "weapon_double_barrel_shotgun_1"
+      ],
+      "shop_weapons": [
+        "smg",
+        "shotgun",
+        "revolver",
+        "shredder",
+        "minigun",
+        "laser_gun"
+      ]
+    },
+    "character_one_arm": {
+      "archetype": "ranged",
+      "start_weapons": [
+        "weapon_double_barrel_shotgun_1",
+        "weapon_ghost_axe_1",
+        "weapon_lightning_shiv_1"
+      ],
+      "shop_weapons": [
+        "shotgun",
+        "smg",
+        "shredder",
+        "revolver",
+        "minigun",
+        "ghost_axe",
+        "slingshot"
+      ]
+    },
+    "character_bull": {
+      "archetype": "bull",
+      "start_weapons": [
+        ""
+      ],
+      "shop_weapons": []
+    },
+    "character_soldier": {
+      "archetype": "soldier",
+      "start_weapons": [
+        "weapon_smg_1",
+        "weapon_double_barrel_shotgun_1",
+        "weapon_revolver_1"
+      ],
+      "shop_weapons": [
+        "smg",
+        "shotgun",
+        "revolver",
+        "shredder",
+        "minigun",
+        "laser_gun"
+      ],
+      "prefer_stationary": true
+    },
+    "character_masochist": {
+      "archetype": "melee",
+      "start_weapons": [
+        "weapon_scissors_1",
+        "weapon_ghost_axe_1",
+        "weapon_medical_gun_1"
+      ],
+      "shop_weapons": [
+        "scissors",
+        "spiky_shield",
+        "ghost_axe",
+        "sword",
+        "spear",
+        "medical_gun"
+      ]
+    },
+    "character_knight": {
+      "archetype": "melee",
+      "start_weapons": [
+        "weapon_sword_2",
+        "weapon_spear_2",
+        "weapon_hammer_2"
+      ],
+      "shop_weapons": [
+        "sword",
+        "spear",
+        "hammer",
+        "spiky_shield",
+        "axe",
+        "plasma_sledge"
+      ]
+    },
+    "character_baby": {
+      "archetype": "melee",
+      "start_weapons": [
+        "weapon_stick_1",
+        "weapon_spear_1"
+      ],
+      "shop_weapons": [
+        "stick"
+      ]
+    },
+    "character_vagabond": {
+      "archetype": "ranged",
+      "start_weapons": [
+        "weapon_shuriken_1",
+        "weapon_spear_1",
+        "weapon_cacti_club_1"
+      ],
+      "shop_weapons": [
+        "smg",
+        "shotgun",
+        "revolver",
+        "shredder",
+        "slingshot",
+        "laser_gun",
+        "pistol",
+        "crossbow",
+        "medical_gun",
+        "minigun",
+        "sniper",
+        "rocket_launcher",
+        "spear",
+        "sword",
+        "cacti_club",
+        "shuriken",
+        "stick",
+        "jousting_lance",
+        "ghost_axe"
+      ]
+    },
+    "character_technomage": {
+      "archetype": "elemental",
+      "start_weapons": [
+        "weapon_taser_1",
+        "weapon_icicle_1",
+        "weapon_wrench_1"
+      ],
+      "shop_weapons": [
+        "taser",
+        "icicle",
+        "wand",
+        "flamethrower",
+        "wrench",
+        "screwdriver",
+        "lightning_shiv"
+      ]
+    },
+    "character_vampire": {
+      "archetype": "melee",
+      "start_weapons": [
+        "weapon_sharp_tooth_1",
+        "weapon_scissors_1",
+        "weapon_stick_1"
+      ],
+      "shop_weapons": [
+        "sharp_tooth",
+        "scissors",
+        "sword",
+        "spear",
+        "stick"
+      ]
+    },
+    "character_wounded": {
+      "archetype": "ranged",
+      "start_weapons": [
+        "weapon_smg_1",
+        "weapon_slingshot_1",
+        "weapon_double_barrel_shotgun_1"
+      ],
+      "shop_weapons": [
+        "smg",
+        "shotgun",
+        "revolver",
+        "slingshot",
+        "minigun"
+      ]
+    },
+    "character_well_rounded": {
+      "archetype": "ranged",
+      "start_weapons": [
+        "weapon_smg_1"
+      ],
+      "shop_weapons": [
+        "smg",
+        "double_barrel_shotgun",
+        "slingshot",
+        "revolver",
+        "minigun"
+      ]
+    },
+    "character_brawler": {
+      "archetype": "melee",
+      "start_weapons": [
+        "weapon_fist_1"
+      ],
+      "shop_weapons": [
+        "fist",
+        "claw",
+        "power_fist",
+        "flaming_brass_knuckles"
+      ]
+    },
+    "character_crazy": {
+      "archetype": "melee",
+      "start_weapons": [
+        "weapon_knife_1"
+      ],
+      "shop_weapons": [
+        "shuriken",
+        "knife",
+        "lightning_shiv",
+        "thief_dagger"
+      ]
+    },
+    "character_ranger": {
+      "archetype": "ranged",
+      "start_weapons": [
+        "weapon_smg_1"
+      ],
+      "shop_weapons": [
+        "smg",
+        "double_barrel_shotgun",
+        "revolver",
+        "minigun",
+        "sniper_gun"
+      ]
+    },
+    "character_mage": {
+      "archetype": "elemental",
+      "start_weapons": [
+        "weapon_taser_1"
+      ],
+      "shop_weapons": [
+        "taser",
+        "icicle",
+        "wand",
+        "flamethrower",
+        "fireball"
+      ]
+    },
+    "character_chunky": {
+      "archetype": "melee",
+      "start_weapons": [
+        "weapon_chopper_1"
+      ],
+      "shop_weapons": [
+        "chopper",
+        "pruner",
+        "potato_thrower"
+      ]
+    },
+    "character_old": {
+      "archetype": "ranged",
+      "start_weapons": [
+        "weapon_double_barrel_shotgun_1"
+      ],
+      "shop_weapons": [
+        "double_barrel_shotgun",
+        "smg",
+        "wrench",
+        "slingshot"
+      ]
+    },
+    "character_lucky": {
+      "archetype": "ranged",
+      "start_weapons": [
+        "weapon_slingshot_1"
+      ],
+      "shop_weapons": [
+        "slingshot",
+        "lute",
+        "pruner",
+        "stick"
+      ]
+    },
+    "character_saver": {
+      "archetype": "ranged",
+      "start_weapons": [
+        "weapon_spear_1"
+      ],
+      "shop_weapons": [
+        "spear",
+        "smg",
+        "thief_dagger",
+        "slingshot"
+      ]
+    },
+    "character_ghost": {
+      "archetype": "melee",
+      "start_weapons": [
+        "weapon_ghost_flint_1"
+      ],
+      "shop_weapons": [
+        "ghost_flint",
+        "ghost_axe",
+        "ghost_scepter"
+      ]
+    },
+    "character_king": {
+      "archetype": "ranged",
+      "start_weapons": [
+        "weapon_smg_1"
+      ],
+      "shop_weapons": [
+        "smg",
+        "spear",
+        "revolver",
+        "sword",
+        "minigun"
+      ]
+    },
+    "character_demon": {
+      "archetype": "melee",
+      "start_weapons": [
+        "weapon_ghost_scepter_1"
+      ],
+      "shop_weapons": [
+        "ghost_scepter",
+        "ghost_flint",
+        "smg",
+        "potato_thrower"
+      ]
+    },
+    "character_beast_master": {
+      "archetype": "engineering",
+      "start_weapons": [
+        ""
+      ],
+      "shop_weapons": []
+    }
+  }
+}

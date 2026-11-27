@@ -1,0 +1,156 @@
+{
+  "character_id": "character_pacifist",
+  "name": "Pacifist (和平主义者)",
+  "traits": {
+    "positives": [
+      "每波结束时，场上每名存活敌人提供 0.65 材料与经验 (pacifist=65)",
+      "自带初始道具：伐木工衬衫 (item_lumberjack_shirt，一击砍树拿果/宝箱)"
+    ],
+    "negatives": [
+      "-100% 伤害 (stat_percent_damage=-100)",
+      "-100% 工程学 (stat_engineering=-100)"
+    ],
+    "core_plan": "【反击退抗性认知升级】Slasher(90%抗击退)、Bruiser(90%)、Charger/Horned Charger(80%) 与全部精英/Boss(100%免疫击退) 基本无视击退！因此 6 把手仅用于吃满空手 +15% 闪避羁绊与收获经济，真正克制高速冲锋怪的核心是：高阶电击枪(T3/T4 群体减速) + 蜗牛(-5% 敌速) + 高移速(22~34%) + 满闪避(60%) + 高护甲(24~34+) + 高血量(110~140+) + 缓步动物。不再将拳击手套当 S 级必买。"
+  },
+  "economy_rule": {
+    "mode": "spend_for_survival",
+    "target_gold_reserve_by_wave": {
+      "W1-4": 0,
+      "W5-10": 0,
+      "W11-15": 0,
+      "W16-20": 0
+    },
+    "free_reroll_cap_by_wave": {
+      "W1-4": 10,
+      "W5-10": 10,
+      "W11-15": 8,
+      "W16-20": 8
+    }
+  },
+  "weapon_priority_by_wave": {
+    "starting_weapon": "weapon_hand_1",
+    "W1-4": {
+      "priority": [
+        {"tier": "S", "weapons": ["weapon_hand"], "max_count": 8, "reason": "始终保持 >=6 把手吃满空手+15%闪避并拉高收获（合阶阈值 9 防合掉 6 手羁绊！）"},
+        {"tier": "A", "weapons": ["weapon_taser"], "max_count": 2, "reason": "1~2 把电击枪群体减速防 W5+ Charger/Slasher"}
+      ],
+      "target_total_weapons": 8,
+      "combine_threshold": 9,
+      "min_gold_for_weapon_upgrade": 90,
+      "shop_order": "weapons_first_until_6"
+    },
+    "W5-10": {
+      "priority": [
+        {"tier": "S", "weapons": ["weapon_hand"], "max_count": 8, "reason": "始终保持 >=6 把手吃满空手 +15% 闪避与收获经济（合阶门槛 140g 防 W5-6 掏空防装预算）"},
+        {"tier": "A", "weapons": ["weapon_taser"], "max_count": 3, "reason": "减速不受击退抗性影响！合阶至 T3/T4 电击枪稳控 Slasher/Charger"}
+      ],
+      "target_total_weapons": 9,
+      "combine_threshold": 9,
+      "min_gold_for_weapon_upgrade": 140,
+      "shop_order": "items_first_after_6_weapons"
+    },
+    "W11-15": {
+      "priority": [
+        {"tier": "A", "weapons": ["weapon_hand"], "max_count": 7, "reason": "合成 T4 手维持 200+ 收获经济"},
+        {"tier": "A", "weapons": ["weapon_taser"], "max_count": 4, "reason": "合成 T4 电击枪稳控精英与冲锋怪"}
+      ],
+      "target_total_weapons": 9,
+      "combine_threshold": 7,
+      "min_gold_for_weapon_upgrade": 120,
+      "shop_order": "items_first_after_6_weapons"
+    },
+    "W16-20": {
+      "priority": [
+        {"tier": "B", "weapons": ["weapon_hand", "weapon_taser"], "max_count": 10, "reason": "优先买缓步动物/护甲/血量/医疗箱，盈余再合 T4"}
+      ],
+      "target_total_weapons": 10,
+      "combine_threshold": 8,
+      "min_gold_for_weapon_upgrade": 200,
+      "shop_order": "items_first_after_6_weapons"
+    }
+  },
+  "item_priority_by_wave": {
+    "global_ban": [
+      "item_weird_ghost", "item_hourglass", "item_broken_hourglass", "item_sad_tomato",
+      "item_blood_donation", "item_bloody_hand", "item_magma_boots", "item_torture",
+      "item_bait", "item_peacock", "item_shackles", "item_handcuffs", "item_glass_cannon",
+      "item_celery_tea", "item_fruit_basket", "item_weird_food", "item_acid", "item_alloy",
+      "item_head_injury", "item_little_muscley_dude", "item_blindfold", "item_broken_mouth",
+      "item_barricade", "item_campfire", "item_ugly_tooth", "item_helmet",
+      "item_turret", "item_turret_laser", "item_turret_flame", "item_landmines",
+      "item_snake", "item_scared_sausage", "item_coffee", "item_clover", "item_lucky_charm",
+      "item_scope", "item_glasses", "item_banner", "item_compass", "item_mouse", "item_gentle_alien", "item_fresh_meat"
+    ],
+    "W1-4": {
+      "S_must_buy": ["item_tardigrade", "item_cake", "item_potato", "item_leather_vest", "item_duct_tape", "item_wings", "item_running_shoes", "item_terrified_onion", "item_padding", "item_adrenaline", "item_cloak", "item_cape"],
+      "A_strong": ["item_sifds_relic", "item_alien_tongue", "item_cute_monkey", "item_lemonade", "item_propeller_hat", "item_tree"],
+      "B_conditional": [
+        {"id": "item_plant", "cond": "regen < 10", "tier": 3, "note": "W1-4 再生不足 10 时提至 S 级必补，杜绝 W5 零再生进场"},
+        {"id": "item_mushroom", "cond": "regen < 10", "tier": 3, "note": "W1-4 再生不足 10 时提至 S 级必补"},
+        {"id": "item_boxing_glove", "cond": "wave <= 6", "tier": 1, "note": "仅前期推开小怪；Slasher/Charger/Boss 80~100% 抗击退，不再当 S 级"},
+        {"id": "item_baby_gecko", "cond": "wave <= 10", "tier": 1, "note": "和平主义者材料依赖度低，拾取类下调一档"},
+        {"id": "item_beanie", "cond": "speed < 15", "tier": 3, "note": "前期缺移速可补"},
+        {"id": "item_metal_plate", "cond": "speed >= 10", "tier": 3, "note": "移速不负即补护甲"},
+        {"id": "item_warrior_helmet", "cond": "speed >= 14", "tier": 3, "note": "护甲+3 HP+5"}
+      ]
+    },
+    "W5-10": {
+      "S_must_buy": ["item_tardigrade", "item_medikit", "item_chameleon", "item_turret_healing", "item_medical_turret", "item_wings", "item_jetpack", "item_jet_pack", "item_leather_vest", "item_duct_tape", "item_padding", "item_potato", "item_cake", "item_exoskeleton", "item_adrenaline", "item_cloak", "item_cape", "item_jellyshield"],
+      "A_strong": ["item_sifds_relic", "item_alien_tongue", "item_cute_monkey", "item_lemonade", "item_terrified_onion", "item_running_shoes", "item_propeller_hat", "item_garden", "item_shmoop", "item_extra_stomach"],
+      "B_conditional": [
+        {"id": "item_plant", "cond": "regen < 18", "tier": 3},
+        {"id": "item_mushroom", "cond": "regen < 18", "tier": 3},
+        {"id": "item_snail", "cond": "speed >= 14", "tier": 3, "note": "敌速 -5% 无视击退抗性，克制全图冲锋怪！"},
+        {"id": "item_baby_gecko", "cond": "wave <= 10", "tier": 1},
+        {"id": "item_metal_plate", "cond": "speed >= 12", "tier": 3, "note": "护甲+2 防 Slasher/Charger 秒杀"},
+        {"id": "item_warrior_helmet", "cond": "speed >= 16", "tier": 3, "note": "护甲+3 HP+5"}
+      ]
+    },
+    "W11-15": {
+      "S_must_buy": ["item_tardigrade", "item_medikit", "item_fairy", "item_chameleon", "item_turret_healing", "item_medical_turret", "item_exoskeleton", "item_leather_vest", "item_duct_tape", "item_adrenaline", "item_wings", "item_jetpack", "item_jet_pack", "item_potato", "item_padding", "item_jellyshield", "item_cloak", "item_cape"],
+      "A_strong": ["item_sifds_relic", "item_alien_tongue", "item_cute_monkey", "item_plant", "item_mushroom", "item_cake", "item_boxing_glove", "item_garden", "item_shmoop", "item_extra_stomach", "item_alien_baby", "item_alien_magic", "item_community_support", "item_retromation_hoodie"],
+      "B_conditional": [
+        {"id": "item_snail", "cond": "speed >= 18", "tier": 2},
+        {"id": "item_metal_plate", "cond": "speed >= 16", "tier": 3},
+        {"id": "item_warrior_helmet", "cond": "speed >= 20", "tier": 3}
+      ]
+    },
+    "W16-20": {
+      "S_must_buy": ["item_tardigrade", "item_medikit", "item_fairy", "item_chameleon", "item_exoskeleton", "item_turret_healing", "item_medical_turret", "item_adrenaline", "item_leather_vest", "item_duct_tape", "item_potato", "item_jellyshield", "item_wings", "item_jetpack", "item_jet_pack", "item_cloak", "item_cape"],
+      "A_strong": ["item_sifds_relic", "item_alien_tongue", "item_cute_monkey", "item_plant", "item_mushroom", "item_cake", "item_boxing_glove", "item_shmoop", "item_alien_baby", "item_padding", "item_garden"],
+      "B_conditional": [
+        {"id": "item_metal_plate", "cond": "speed >= 20"},
+        {"id": "item_warrior_helmet", "cond": "speed >= 22"},
+        {"id": "item_snail", "cond": "speed >= 20"}
+      ]
+    }
+  },
+  "upgrade_stat_priority_by_wave": {
+    "W1-4": {
+      "order": ["stat_max_hp", "stat_speed", "stat_armor", "stat_dodge", "stat_hp_regeneration"],
+      "targets": {"stat_max_hp": 36, "stat_speed": 15, "stat_armor": 6, "stat_dodge": 28, "stat_hp_regeneration": 8},
+      "free_reroll_below_rank": 5
+    },
+    "W5-10": {
+      "order": ["stat_max_hp", "stat_armor", "stat_dodge", "stat_speed", "stat_hp_regeneration"],
+      "targets": {"stat_max_hp": 68, "stat_armor": 16, "stat_dodge": 55, "stat_speed": 22, "stat_hp_regeneration": 22},
+      "free_reroll_below_rank": 5
+    },
+    "W11-15": {
+      "order": ["stat_armor", "stat_max_hp", "stat_dodge", "stat_hp_regeneration", "stat_speed"],
+      "targets": {"stat_armor": 26, "stat_max_hp": 105, "stat_dodge": 60, "stat_hp_regeneration": 32, "stat_speed": 28},
+      "free_reroll_below_rank": 5
+    },
+    "W16-20": {
+      "order": ["stat_armor", "stat_max_hp", "stat_dodge", "stat_hp_regeneration", "stat_speed"],
+      "targets": {"stat_armor": 34, "stat_max_hp": 140, "stat_dodge": 60, "stat_hp_regeneration": 42, "stat_speed": 32},
+      "free_reroll_below_rank": 5
+    }
+  },
+  "combat_policy_by_wave": {
+    "W1-4": {"aggression": 0.0, "kite_radius": 205, "greed": 0.05, "tree_priority": 0.0, "prefer_stationary": false, "small_mob_ignore": 0.40, "mat_major_threat_limit": 2.2, "stationary_threat_limit": 1.8, "prefer_perimeter": true},
+    "W5-10": {"aggression": 0.0, "kite_radius": 225, "greed": 0.08, "tree_priority": 0.0, "prefer_stationary": false, "small_mob_ignore": 0.35, "mat_major_threat_limit": 2.2, "stationary_threat_limit": 1.8, "prefer_perimeter": true},
+    "W11-15": {"aggression": 0.0, "kite_radius": 240, "greed": 0.08, "tree_priority": 0.0, "prefer_stationary": false, "small_mob_ignore": 0.35, "mat_major_threat_limit": 1.8, "stationary_threat_limit": 1.5, "prefer_perimeter": true},
+    "W16-20": {"aggression": 0.0, "kite_radius": 245, "greed": 0.0, "tree_priority": 0.0, "prefer_stationary": false, "small_mob_ignore": 0.35, "mat_major_threat_limit": 1.5, "stationary_threat_limit": 1.5, "prefer_perimeter": true}
+  }
+}

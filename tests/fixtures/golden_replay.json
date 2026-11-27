@@ -1,0 +1,3672 @@
+{
+  "schema": 1,
+  "seed": 42,
+  "condition_count": 31,
+  "conditions": [
+    "armor >= 10",
+    "armor >= 14",
+    "armor >= 6",
+    "max_hp >= 80",
+    "regen < 10",
+    "regen < 18",
+    "regen < 20",
+    "regen < 26",
+    "speed < 14",
+    "speed < 15",
+    "speed < 16",
+    "speed < 18",
+    "speed < 20",
+    "speed < 22",
+    "speed < 24",
+    "speed < 26",
+    "speed < 28",
+    "speed < 30",
+    "speed >= 10",
+    "speed >= 12",
+    "speed >= 14",
+    "speed >= 15",
+    "speed >= 16",
+    "speed >= 18",
+    "speed >= 20",
+    "speed >= 22",
+    "wave <= 10",
+    "wave <= 4",
+    "wave <= 6",
+    "wave <= 7",
+    "wave >= 3"
+  ],
+  "condition_cases": [
+    {
+      "cond": "armor >= 10",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": false
+    },
+    {
+      "cond": "armor >= 10",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "armor >= 10",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": false
+    },
+    {
+      "cond": "armor >= 10",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "armor >= 10",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": false
+    },
+    {
+      "cond": "armor >= 10",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "armor >= 14",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": false
+    },
+    {
+      "cond": "armor >= 14",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "armor >= 14",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": false
+    },
+    {
+      "cond": "armor >= 14",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "armor >= 14",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": false
+    },
+    {
+      "cond": "armor >= 14",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "armor >= 6",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": false
+    },
+    {
+      "cond": "armor >= 6",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "armor >= 6",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": false
+    },
+    {
+      "cond": "armor >= 6",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "armor >= 6",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": false
+    },
+    {
+      "cond": "armor >= 6",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "max_hp >= 80",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": false
+    },
+    {
+      "cond": "max_hp >= 80",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "max_hp >= 80",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": false
+    },
+    {
+      "cond": "max_hp >= 80",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "max_hp >= 80",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": false
+    },
+    {
+      "cond": "max_hp >= 80",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "regen < 10",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "regen < 10",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": false
+    },
+    {
+      "cond": "regen < 10",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "regen < 10",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": false
+    },
+    {
+      "cond": "regen < 10",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "regen < 10",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": false
+    },
+    {
+      "cond": "regen < 18",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "regen < 18",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": false
+    },
+    {
+      "cond": "regen < 18",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "regen < 18",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": false
+    },
+    {
+      "cond": "regen < 18",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "regen < 18",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": false
+    },
+    {
+      "cond": "regen < 20",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "regen < 20",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": false
+    },
+    {
+      "cond": "regen < 20",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "regen < 20",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": false
+    },
+    {
+      "cond": "regen < 20",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "regen < 20",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": false
+    },
+    {
+      "cond": "regen < 26",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "regen < 26",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "regen < 26",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "regen < 26",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "regen < 26",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "regen < 26",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed < 14",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed < 14",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": false
+    },
+    {
+      "cond": "speed < 14",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed < 14",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": false
+    },
+    {
+      "cond": "speed < 14",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed < 14",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": false
+    },
+    {
+      "cond": "speed < 15",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed < 15",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": false
+    },
+    {
+      "cond": "speed < 15",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed < 15",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": false
+    },
+    {
+      "cond": "speed < 15",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed < 15",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": false
+    },
+    {
+      "cond": "speed < 16",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed < 16",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": false
+    },
+    {
+      "cond": "speed < 16",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed < 16",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": false
+    },
+    {
+      "cond": "speed < 16",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed < 16",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": false
+    },
+    {
+      "cond": "speed < 18",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed < 18",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": false
+    },
+    {
+      "cond": "speed < 18",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed < 18",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": false
+    },
+    {
+      "cond": "speed < 18",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed < 18",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": false
+    },
+    {
+      "cond": "speed < 20",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed < 20",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": false
+    },
+    {
+      "cond": "speed < 20",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed < 20",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": false
+    },
+    {
+      "cond": "speed < 20",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed < 20",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": false
+    },
+    {
+      "cond": "speed < 22",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed < 22",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": false
+    },
+    {
+      "cond": "speed < 22",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed < 22",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": false
+    },
+    {
+      "cond": "speed < 22",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed < 22",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": false
+    },
+    {
+      "cond": "speed < 24",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed < 24",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": false
+    },
+    {
+      "cond": "speed < 24",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed < 24",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": false
+    },
+    {
+      "cond": "speed < 24",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed < 24",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": false
+    },
+    {
+      "cond": "speed < 26",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed < 26",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed < 26",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed < 26",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed < 26",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed < 26",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed < 28",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed < 28",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed < 28",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed < 28",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed < 28",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed < 28",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed < 30",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed < 30",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed < 30",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed < 30",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed < 30",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed < 30",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed >= 10",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed >= 10",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed >= 10",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed >= 10",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed >= 10",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed >= 10",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed >= 12",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": false
+    },
+    {
+      "cond": "speed >= 12",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed >= 12",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": false
+    },
+    {
+      "cond": "speed >= 12",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed >= 12",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": false
+    },
+    {
+      "cond": "speed >= 12",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed >= 14",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": false
+    },
+    {
+      "cond": "speed >= 14",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed >= 14",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": false
+    },
+    {
+      "cond": "speed >= 14",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed >= 14",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": false
+    },
+    {
+      "cond": "speed >= 14",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed >= 15",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": false
+    },
+    {
+      "cond": "speed >= 15",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed >= 15",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": false
+    },
+    {
+      "cond": "speed >= 15",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed >= 15",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": false
+    },
+    {
+      "cond": "speed >= 15",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed >= 16",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": false
+    },
+    {
+      "cond": "speed >= 16",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed >= 16",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": false
+    },
+    {
+      "cond": "speed >= 16",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed >= 16",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": false
+    },
+    {
+      "cond": "speed >= 16",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed >= 18",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": false
+    },
+    {
+      "cond": "speed >= 18",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed >= 18",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": false
+    },
+    {
+      "cond": "speed >= 18",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed >= 18",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": false
+    },
+    {
+      "cond": "speed >= 18",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed >= 20",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": false
+    },
+    {
+      "cond": "speed >= 20",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed >= 20",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": false
+    },
+    {
+      "cond": "speed >= 20",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed >= 20",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": false
+    },
+    {
+      "cond": "speed >= 20",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed >= 22",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": false
+    },
+    {
+      "cond": "speed >= 22",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed >= 22",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": false
+    },
+    {
+      "cond": "speed >= 22",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "speed >= 22",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": false
+    },
+    {
+      "cond": "speed >= 22",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "wave <= 10",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "wave <= 10",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "wave <= 10",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "wave <= 10",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "wave <= 10",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": false
+    },
+    {
+      "cond": "wave <= 10",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": false
+    },
+    {
+      "cond": "wave <= 4",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "wave <= 4",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "wave <= 4",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": false
+    },
+    {
+      "cond": "wave <= 4",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": false
+    },
+    {
+      "cond": "wave <= 4",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": false
+    },
+    {
+      "cond": "wave <= 4",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": false
+    },
+    {
+      "cond": "wave <= 6",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "wave <= 6",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "wave <= 6",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": false
+    },
+    {
+      "cond": "wave <= 6",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": false
+    },
+    {
+      "cond": "wave <= 6",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": false
+    },
+    {
+      "cond": "wave <= 6",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": false
+    },
+    {
+      "cond": "wave <= 7",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "wave <= 7",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "wave <= 7",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": false
+    },
+    {
+      "cond": "wave <= 7",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": false
+    },
+    {
+      "cond": "wave <= 7",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": false
+    },
+    {
+      "cond": "wave <= 7",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": false
+    },
+    {
+      "cond": "wave >= 3",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "wave >= 3",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "wave >= 3",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "wave >= 3",
+      "wave": 8,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    },
+    {
+      "cond": "wave >= 3",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": true
+    },
+    {
+      "cond": "wave >= 3",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 25,
+        "stat_armor": 16,
+        "stat_dodge": 45,
+        "stat_max_hp": 95,
+        "stat_hp_regeneration": 22,
+        "stat_lifesteal": 8,
+        "stat_engineering": 35
+      },
+      "expected": true
+    }
+  ],
+  "policy_cases": [
+    {
+      "char_id": "character_streamer",
+      "wave": 2,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": {
+        "aggression": 0.3,
+        "kite_radius": 180.0,
+        "greed": 0.45,
+        "tree_priority": 0.25,
+        "prefer_stationary": true,
+        "small_mob_ignore": 0.85,
+        "mat_major_threat_limit": 5.5,
+        "stationary_threat_limit": 3.8,
+        "prefer_perimeter": false
+      }
+    },
+    {
+      "char_id": "character_streamer",
+      "wave": 9,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": {
+        "aggression": 0.25,
+        "kite_radius": 195.0,
+        "greed": 0.16,
+        "tree_priority": 0.1,
+        "prefer_stationary": true,
+        "small_mob_ignore": 0.85,
+        "mat_major_threat_limit": 3.6,
+        "stationary_threat_limit": 3.4,
+        "prefer_perimeter": false
+      }
+    },
+    {
+      "char_id": "character_streamer",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": {
+        "aggression": 0.2,
+        "kite_radius": 310,
+        "greed": 0.06,
+        "tree_priority": 0.0,
+        "prefer_stationary": false,
+        "small_mob_ignore": 0.6,
+        "mat_major_threat_limit": 2.4,
+        "stationary_threat_limit": 1.4,
+        "prefer_perimeter": false
+      }
+    },
+    {
+      "char_id": "character_streamer",
+      "wave": 20,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": {
+        "aggression": 0.2,
+        "kite_radius": 310,
+        "greed": 0.06,
+        "tree_priority": 0.0,
+        "prefer_stationary": false,
+        "small_mob_ignore": 0.65,
+        "mat_major_threat_limit": 2.4,
+        "stationary_threat_limit": 1.5,
+        "prefer_perimeter": false
+      }
+    },
+    {
+      "char_id": "character_pacifist",
+      "wave": 2,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": {
+        "aggression": 0.0,
+        "kite_radius": 205.0,
+        "greed": 0.05,
+        "tree_priority": 0.0,
+        "prefer_stationary": false,
+        "small_mob_ignore": 0.4,
+        "mat_major_threat_limit": 2.2,
+        "stationary_threat_limit": 1.8,
+        "prefer_perimeter": true
+      }
+    },
+    {
+      "char_id": "character_pacifist",
+      "wave": 9,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": {
+        "aggression": 0.0,
+        "kite_radius": 225.0,
+        "greed": 0.08,
+        "tree_priority": 0.0,
+        "prefer_stationary": false,
+        "small_mob_ignore": 0.35,
+        "mat_major_threat_limit": 2.2,
+        "stationary_threat_limit": 1.8,
+        "prefer_perimeter": true
+      }
+    },
+    {
+      "char_id": "character_pacifist",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": {
+        "aggression": 0.0,
+        "kite_radius": 240.0,
+        "greed": 0.08,
+        "tree_priority": 0.0,
+        "prefer_stationary": false,
+        "small_mob_ignore": 0.35,
+        "mat_major_threat_limit": 1.8,
+        "stationary_threat_limit": 1.5,
+        "prefer_perimeter": true
+      }
+    },
+    {
+      "char_id": "character_pacifist",
+      "wave": 20,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": {
+        "aggression": 0.0,
+        "kite_radius": 245.0,
+        "greed": 0.0,
+        "tree_priority": 0.0,
+        "prefer_stationary": false,
+        "small_mob_ignore": 0.35,
+        "mat_major_threat_limit": 1.5,
+        "stationary_threat_limit": 1.5,
+        "prefer_perimeter": true
+      }
+    },
+    {
+      "char_id": "character_entrepreneur",
+      "wave": 2,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": {
+        "aggression": 0.4,
+        "kite_radius": 265.0,
+        "greed": 0.7,
+        "tree_priority": 0.35,
+        "prefer_stationary": false,
+        "small_mob_ignore": 0.78,
+        "mat_major_threat_limit": 6.0,
+        "stationary_threat_limit": 2.8,
+        "prefer_perimeter": false
+      }
+    },
+    {
+      "char_id": "character_entrepreneur",
+      "wave": 9,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": {
+        "aggression": 0.35,
+        "kite_radius": 350,
+        "greed": 0.35,
+        "tree_priority": 0.08,
+        "prefer_stationary": false,
+        "small_mob_ignore": 0.78,
+        "mat_major_threat_limit": 3.5,
+        "stationary_threat_limit": 2.5,
+        "prefer_perimeter": false
+      }
+    },
+    {
+      "char_id": "character_entrepreneur",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": {
+        "aggression": 0.25,
+        "kite_radius": 350,
+        "greed": 0.35,
+        "tree_priority": 0.08,
+        "prefer_stationary": false,
+        "small_mob_ignore": 0.75,
+        "mat_major_threat_limit": 3.5,
+        "stationary_threat_limit": 2.2,
+        "prefer_perimeter": false
+      }
+    },
+    {
+      "char_id": "character_entrepreneur",
+      "wave": 20,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": {
+        "aggression": 0.2,
+        "kite_radius": 350,
+        "greed": 0.35,
+        "tree_priority": 0.08,
+        "prefer_stationary": false,
+        "small_mob_ignore": 0.75,
+        "mat_major_threat_limit": 3.5,
+        "stationary_threat_limit": 2.0,
+        "prefer_perimeter": false
+      }
+    },
+    {
+      "char_id": "character_soldier",
+      "wave": 2,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": {
+        "prefer_stationary": true,
+        "aggression": 0.35,
+        "kite_radius": 245.0,
+        "greed": 0.35,
+        "tree_priority": 0.1
+      }
+    },
+    {
+      "char_id": "character_soldier",
+      "wave": 9,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": {
+        "prefer_stationary": true,
+        "aggression": 0.35,
+        "kite_radius": 270.0,
+        "greed": 0.2,
+        "tree_priority": 0.1
+      }
+    },
+    {
+      "char_id": "character_soldier",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": {
+        "prefer_stationary": true,
+        "aggression": 0.35,
+        "kite_radius": 270.0,
+        "greed": 0.2,
+        "tree_priority": 0.1
+      }
+    },
+    {
+      "char_id": "character_soldier",
+      "wave": 20,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": {
+        "prefer_stationary": true,
+        "aggression": 0.35,
+        "kite_radius": 270.0,
+        "greed": 0.2,
+        "tree_priority": 0.1
+      }
+    },
+    {
+      "char_id": "character_bull",
+      "wave": 2,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": {
+        "prefer_stationary": false,
+        "aggression": 0.78,
+        "kite_radius": 135.0,
+        "greed": 0.55,
+        "tree_priority": 0.25
+      }
+    },
+    {
+      "char_id": "character_bull",
+      "wave": 9,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": {
+        "prefer_stationary": false,
+        "aggression": 0.55,
+        "kite_radius": 200.0,
+        "greed": 0.25,
+        "tree_priority": 0.1
+      }
+    },
+    {
+      "char_id": "character_bull",
+      "wave": 15,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": {
+        "prefer_stationary": false,
+        "aggression": 0.55,
+        "kite_radius": 200.0,
+        "greed": 0.25,
+        "tree_priority": 0.1
+      }
+    },
+    {
+      "char_id": "character_bull",
+      "wave": 20,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected": {
+        "prefer_stationary": false,
+        "aggression": 0.55,
+        "kite_radius": 200.0,
+        "greed": 0.25,
+        "tree_priority": 0.1
+      }
+    }
+  ],
+  "item_cases": [
+    {
+      "char_id": "character_streamer",
+      "item_id": "item_padding",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected_tier": 4,
+      "expected_take": true
+    },
+    {
+      "char_id": "character_streamer",
+      "item_id": "item_padding",
+      "wave": 12,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected_tier": 4,
+      "expected_take": true
+    },
+    {
+      "char_id": "character_streamer",
+      "item_id": "item_piggy_bank",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected_tier": 4,
+      "expected_take": true
+    },
+    {
+      "char_id": "character_streamer",
+      "item_id": "item_piggy_bank",
+      "wave": 12,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected_tier": 4,
+      "expected_take": true
+    },
+    {
+      "char_id": "character_streamer",
+      "item_id": "item_fresh_meat",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected_tier": 0,
+      "expected_take": false
+    },
+    {
+      "char_id": "character_streamer",
+      "item_id": "item_fresh_meat",
+      "wave": 12,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected_tier": 0,
+      "expected_take": false
+    },
+    {
+      "char_id": "character_streamer",
+      "item_id": "item_turret",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected_tier": 3,
+      "expected_take": true
+    },
+    {
+      "char_id": "character_streamer",
+      "item_id": "item_turret",
+      "wave": 12,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected_tier": 3,
+      "expected_take": true
+    },
+    {
+      "char_id": "character_streamer",
+      "item_id": "item_sifds_relic",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected_tier": 3,
+      "expected_take": true
+    },
+    {
+      "char_id": "character_streamer",
+      "item_id": "item_sifds_relic",
+      "wave": 12,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected_tier": 3,
+      "expected_take": true
+    },
+    {
+      "char_id": "character_streamer",
+      "item_id": "item_unknown_xyz",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected_tier": 0,
+      "expected_take": false
+    },
+    {
+      "char_id": "character_streamer",
+      "item_id": "item_unknown_xyz",
+      "wave": 12,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected_tier": 0,
+      "expected_take": false
+    },
+    {
+      "char_id": "character_pacifist",
+      "item_id": "item_padding",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected_tier": 3,
+      "expected_take": true
+    },
+    {
+      "char_id": "character_pacifist",
+      "item_id": "item_padding",
+      "wave": 12,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected_tier": 3,
+      "expected_take": true
+    },
+    {
+      "char_id": "character_pacifist",
+      "item_id": "item_piggy_bank",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected_tier": 0,
+      "expected_take": false
+    },
+    {
+      "char_id": "character_pacifist",
+      "item_id": "item_piggy_bank",
+      "wave": 12,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected_tier": 0,
+      "expected_take": false
+    },
+    {
+      "char_id": "character_pacifist",
+      "item_id": "item_fresh_meat",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected_tier": 0,
+      "expected_take": false
+    },
+    {
+      "char_id": "character_pacifist",
+      "item_id": "item_fresh_meat",
+      "wave": 12,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected_tier": 0,
+      "expected_take": false
+    },
+    {
+      "char_id": "character_pacifist",
+      "item_id": "item_turret",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected_tier": 0,
+      "expected_take": false
+    },
+    {
+      "char_id": "character_pacifist",
+      "item_id": "item_turret",
+      "wave": 12,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected_tier": 0,
+      "expected_take": false
+    },
+    {
+      "char_id": "character_pacifist",
+      "item_id": "item_sifds_relic",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected_tier": 2,
+      "expected_take": true
+    },
+    {
+      "char_id": "character_pacifist",
+      "item_id": "item_sifds_relic",
+      "wave": 12,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected_tier": 2,
+      "expected_take": true
+    },
+    {
+      "char_id": "character_pacifist",
+      "item_id": "item_unknown_xyz",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected_tier": 0,
+      "expected_take": false
+    },
+    {
+      "char_id": "character_pacifist",
+      "item_id": "item_unknown_xyz",
+      "wave": 12,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected_tier": 0,
+      "expected_take": false
+    },
+    {
+      "char_id": "character_entrepreneur",
+      "item_id": "item_padding",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected_tier": 0,
+      "expected_take": false
+    },
+    {
+      "char_id": "character_entrepreneur",
+      "item_id": "item_padding",
+      "wave": 12,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected_tier": 0,
+      "expected_take": false
+    },
+    {
+      "char_id": "character_entrepreneur",
+      "item_id": "item_piggy_bank",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected_tier": 0,
+      "expected_take": false
+    },
+    {
+      "char_id": "character_entrepreneur",
+      "item_id": "item_piggy_bank",
+      "wave": 12,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected_tier": 0,
+      "expected_take": false
+    },
+    {
+      "char_id": "character_entrepreneur",
+      "item_id": "item_fresh_meat",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected_tier": 2,
+      "expected_take": true
+    },
+    {
+      "char_id": "character_entrepreneur",
+      "item_id": "item_fresh_meat",
+      "wave": 12,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected_tier": 0,
+      "expected_take": false
+    },
+    {
+      "char_id": "character_entrepreneur",
+      "item_id": "item_turret",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected_tier": 3,
+      "expected_take": true
+    },
+    {
+      "char_id": "character_entrepreneur",
+      "item_id": "item_turret",
+      "wave": 12,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected_tier": 2,
+      "expected_take": true
+    },
+    {
+      "char_id": "character_entrepreneur",
+      "item_id": "item_sifds_relic",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected_tier": 3,
+      "expected_take": true
+    },
+    {
+      "char_id": "character_entrepreneur",
+      "item_id": "item_sifds_relic",
+      "wave": 12,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected_tier": 3,
+      "expected_take": true
+    },
+    {
+      "char_id": "character_entrepreneur",
+      "item_id": "item_unknown_xyz",
+      "wave": 3,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected_tier": 0,
+      "expected_take": false
+    },
+    {
+      "char_id": "character_entrepreneur",
+      "item_id": "item_unknown_xyz",
+      "wave": 12,
+      "stats": {
+        "stat_speed": 10,
+        "stat_armor": 4,
+        "stat_dodge": 15,
+        "stat_max_hp": 40,
+        "stat_hp_regeneration": 5,
+        "stat_lifesteal": 0,
+        "stat_engineering": 10
+      },
+      "expected_tier": 0,
+      "expected_take": false
+    }
+  ]
+}
