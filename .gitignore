@@ -8,3 +8,15 @@ state/
 cache/
 .pytest_cache/
 *.bak
+
+# 機密檔，避免誤 commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+id_rsa*
+id_ed25519*
+id_ecdsa*
