@@ -143,7 +143,7 @@ powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | ie
 curl -LsSf https://astral.sh/uv/install.sh | sh
 
 # 3. 安裝依賴並初始化
-uv sync
+uv sync --locked
 uv run brotato-kit setup --check --json   # 檢查尚缺項目（依 steps[].next_action 處理）
 uv run brotato-kit setup --yes            # 逐項套用（含部署 LocalAI-AgentBridge）
 uv run brotato-kit doctor                 # 環境健檢
@@ -151,6 +151,19 @@ uv run brotato-kit launch                 # 啟動遊戲
 ```
 
 > 若需單獨部署橋接器，可執行 `uv run brotato-kit deploy-mod`。
+> 遊戲尚未啟動時，`setup --yes` 可能已完成部署並回傳 `ready=false`。啟動遊戲後再執行 `uv run brotato-kit setup --check --json`。Antigravity 使用者請參閱[設定與升級](docs/HARNESS_GUIDE.md#antigravity-設定與升級)。
+
+### 離線功能與開發驗證
+
+安裝依賴後，以下指令可在沒有 Steam 或遊戲的機器上執行。
+
+```bash
+uv run --locked brotato-kit rag build
+uv run --locked pytest
+uv build --wheel
+```
+
+測試使用本機模擬伺服器與橋接器格式的資料，涵蓋兩個 MCP 服務、角色策略、升級、商店與結算。實際遊戲相容性仍需在 Steam 版驗證。
 
 ### 更省事的做法
 
@@ -172,6 +185,7 @@ uv run brotato-kit launch                 # 啟動遊戲
 | **B — 逐波手動 MCP 控制** | 逐步觀察、精細微操 | `run_control(action="start", ...)` → 迴圈 `wait_for_phase(timeout_sec=25)` → 依 `phase` 呼叫 `decide_wave_reward`（`item_box` / `upgrade`）或 `shop_action` + `set_threat_config`（`shop`）；異常以 `inspect_game` 診斷 |
 
 > `wait_for_phase` 逾時回傳 `reached: false` 不算錯誤，可繼續等待。
+> `get_runner_status(job_id)` 的 `completed` 表示任務結束。確認通關請查看 `result.run_won` 是否為 `true`。陣亡時可從 `get_recent_deaths()` 的 `death_feedback` 查看致死來源、彈幕判定、戰鬥快照與當時策略。
 > 詳細波次營運與走位原則見 [`skills/auto-brotato/SKILL.md`](skills/auto-brotato/SKILL.md)（此技能僅在使用者明確點名 `/auto-brotato` 時啟用）。
 
 ---
@@ -221,7 +235,7 @@ uv run brotato-kit export-config --harness codex
 | 組件 | 最低需求 | 說明 |
 | :--- | :--- | :--- |
 | **Python** | `>= 3.11`（`.python-version` 指定 `3.12`） | `uv` 會自動下載對應版本；標準庫 `tomllib` 需 ≥ 3.11 |
-| **套件管理** | `uv`（推薦）或 `pip >= 24` | `uv sync` 安裝核心依賴，總體積 < 15 MB |
+| **套件管理** | `uv`（推薦）或 `pip >= 24` | `uv sync --locked` 依 `uv.lock` 安裝已測試的依賴版本 |
 | **Python 依賴** | `mcp>=2.3,<3` | 僅 MCP stdio 伺服器需要；`brotato_kit.runner` 與離線 FTS5 檢索為 100% 純標準庫 |
 | **SQLite FTS5** | 內建於標準 `sqlite3` | `brotato-kit doctor` 自動檢測；不支援時自動退回純 Python BM25 |
 | **遊戲本體** | 原版《土豆兄弟》`v1.0`–`v1.2.0.4`（Steam） | 內建 Godot ModLoader `6.0.0`；僅需以 `brotato-kit deploy-mod` 部署自帶的 `LocalAI-AgentBridge.zip` |

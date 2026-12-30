@@ -4,6 +4,8 @@
 *.md text eol=lf
 *.py text eol=lf
 *.json text eol=lf
+*.yml text eol=lf
+uv.lock text eol=lf
 *.cmd text eol=crlf
 *.png binary
 *.jpg binary
