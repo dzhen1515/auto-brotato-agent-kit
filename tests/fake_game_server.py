@@ -413,6 +413,8 @@ class FakeGameServer:
         if cmd == "run_control":
             act = args.get("action")
             if act == "start":
+                if not args.get("character_id"):
+                    return self._ok(req_id, {"ok": False, "error": "character_id_required"})
                 self.wave = 1
                 self.phase = "combat"
             elif act == "menu":

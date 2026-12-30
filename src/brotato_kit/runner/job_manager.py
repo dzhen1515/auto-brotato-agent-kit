@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import secrets
 import signal
 import subprocess
@@ -13,7 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from ..errors import JOB_NOT_FOUND, RUNNER_ACTIVE, KitError
+from ..errors import E_BAD_REQUEST, JOB_NOT_FOUND, RUNNER_ACTIVE, KitError
 
 HEARTBEAT_INTERVAL_SEC = 2.0
 STALE_HEARTBEAT_SEC = 15.0
@@ -110,11 +111,19 @@ class JobManager:
         if lk and lk.get("job_id") == job_id:
             self.lock_path.unlink(missing_ok=True)
 
+    def _job_file(self, job_id: str, suffix: str) -> Path:
+        if not isinstance(job_id, str) or not re.fullmatch(r"[a-zA-Z0-9_-]{1,64}", job_id):
+            raise KitError(E_BAD_REQUEST, "Invalid job_id", "Use the job_id returned by start_session.")
+        path = self.jobs_dir / f"{job_id}.{suffix}"
+        if path.is_symlink() or (os.name == "nt" and re.fullmatch(r"con|prn|aux|nul|(?:com|lpt)[1-9]", job_id, re.I)):
+            raise KitError(E_BAD_REQUEST, "Invalid job file")
+        return path
+
     def job_path(self, job_id: str) -> Path:
-        return self.jobs_dir / f"{job_id}.json"
+        return self._job_file(job_id, "json")
 
     def stop_file(self, job_id: str) -> Path:
-        return self.jobs_dir / f"{job_id}.stop"
+        return self._job_file(job_id, "stop")
 
     def start_job(
         self,
@@ -200,7 +209,7 @@ class JobManager:
         return data
 
     def get_status(self, job_id: Optional[str] = None) -> Dict[str, Any]:
-        if job_id:
+        if job_id is not None:
             p = self.job_path(job_id)
             if not p.exists():
                 raise KitError(JOB_NOT_FOUND, f"Job `{job_id}` not found", "Call `get_runner_status()` without job_id to list recent jobs.")
@@ -208,7 +217,8 @@ class JobManager:
 
         if not self.jobs_dir.exists():
             return {"jobs": []}
-        files = sorted(self.jobs_dir.glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True)[:5]
+        records = (p for p in self.jobs_dir.glob("*.json") if not p.is_symlink())
+        files = sorted(records, key=lambda p: p.stat().st_mtime, reverse=True)[:5]
         summaries: List[Dict[str, Any]] = []
         for f in files:
             try:
@@ -239,18 +249,24 @@ class JobManager:
                 return cur
             time.sleep(0.25)
 
+        # Re-read both records after waiting. A finished job may already have handed off the lock.
+        st = self.get_status(job_id)
+        if st.get("status") in ("completed", "failed", "stopped", "orphaned"):
+            return st
         pid = int(st.get("pid") or 0)
-        killed = False
-        if pid > 0:
-            try:
-                if sys.platform == "win32":
-                    res = subprocess.run(["taskkill", "/F", "/T", "/PID", str(pid)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=3)
-                    killed = res.returncode == 0
-                else:
-                    os.kill(pid, signal.SIGKILL)
-                    killed = True
-            except Exception:
-                killed = False
+        lock = self.get_active_lock() or {}
+        if (st.get("job_id") != job_id or lock.get("job_id") != job_id or lock.get("pid") != pid
+                or pid <= 1 or pid == os.getpid()):
+            raise KitError(E_BAD_REQUEST, "Cannot confirm runner ownership", "Check get_runner_status before retrying.")
+        try:
+            if sys.platform == "win32":
+                res = subprocess.run(["taskkill", "/F", "/T", "/PID", str(pid)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=3)
+                killed = res.returncode == 0
+            else:
+                os.kill(pid, signal.SIGKILL)
+                killed = True
+        except (OSError, subprocess.TimeoutExpired):
+            killed = False
 
         if killed:
             st["status"] = "stopped"

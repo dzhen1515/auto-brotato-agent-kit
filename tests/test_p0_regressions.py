@@ -17,7 +17,7 @@ from mcp.client.stdio import stdio_client
 
 from brotato_kit.config import load_config
 from brotato_kit.doctor import run_setup
-from brotato_kit.errors import STRATEGY_INVALID, KitError
+from brotato_kit.errors import E_BAD_REQUEST, STRATEGY_INVALID, KitError
 from brotato_kit.paths import resolve_brotato_user_dir
 from brotato_kit.runner.engine import DecisionEngine
 from brotato_kit.runner.job_manager import JobManager
@@ -29,6 +29,24 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 class TestP0Regressions(unittest.TestCase):
+    def test_runner_job_files_and_stop_require_valid_ownership(self) -> None:
+        with TemporaryDirectory() as td:
+            jobs = JobManager(Path(td))
+            for bad in ("", "../other", "dir/job", "..\\other", "foo:bar"):
+                with self.assertRaises(KitError) as caught:
+                    jobs.get_status(bad)
+                self.assertEqual(caught.exception.code, E_BAD_REQUEST)
+            jobs.jobs_dir.mkdir()
+            jobs.acquire_lock("new", os.getpid())
+            try:
+                old = {**jobs.get_active_lock(), "job_id": "old", "status": "running", "pid": 0}
+                jobs.job_path("old").write_text(json.dumps(old), encoding="utf-8")
+                with self.assertRaisesRegex(KitError, "ownership"):
+                    jobs.stop_job("old", wait_sec=0)
+                self.assertEqual(jobs.get_active_lock()["job_id"], "new")
+            finally:
+                jobs.release_lock("new")
+
     def test_p0_1_character_id_path_traversal_blocked(self) -> None:
         with TemporaryDirectory() as td:
             store = StrategyStore(Path(td))

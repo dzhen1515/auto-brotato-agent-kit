@@ -76,6 +76,33 @@ class TestMCPStdioAndParity(unittest.TestCase):
                             bad_data = json.loads(bad_res.content[0].text)
                             self.assertEqual(bad_data["code"], "E_BAD_REQUEST")
 
+                            # JSON strings such as "false" must never enable live macro writes.
+                            invalid = await session.call_tool("manage_extensions", {
+                                "action": "run", "kind": "macro", "name": "test", "payload": {"execute": "false"},
+                            })
+                            self.assertTrue(invalid.is_error)
+                            self.assertEqual(json.loads(invalid.content[0].text)["code"], "E_BAD_REQUEST")
+
+                            # A manual write followed immediately by a detached run must transfer control.
+                            manual = await session.call_tool("set_threat_config", {"greed": 0.5})
+                            self.assertFalse(manual.is_error)
+                            started = await session.call_tool("start_session", {"max_waves": 1})
+                            self.assertFalse(started.is_error)
+                            job_id = json.loads(started.content[0].text)["job_id"]
+                            deadline = time.monotonic() + 10
+                            while True:
+                                status = await session.call_tool("get_runner_status", {"job_id": job_id})
+                                job = json.loads(status.content[0].text)
+                                if job["status"] not in ("starting", "running"):
+                                    break
+                                if time.monotonic() >= deadline:
+                                    await session.call_tool("stop_session", {"job_id": job_id})
+                                    self.fail("Detached runner did not leave the shop")
+                                await asyncio.sleep(0.15)
+                            self.assertEqual(job["status"], "completed", job)
+                            self.assertEqual(job["result"]["waves_completed"], 1)
+                            self.assertGreater(srv.buy_counter, 0)
+
                     # 2. RAG MCP over stdio
                     rag_params = StdioServerParameters(
                         command=sys.executable,

@@ -15,6 +15,7 @@ from typing import Any, Deque, Dict, Optional, Tuple
 from . import PROTOCOL_VERSION
 from .errors import (
     E_AUTH,
+    E_INVALID_STATE,
     E_LEASE_HELD,
     E_LEASE_REQUIRED,
     E_PROTOCOL_VERSION,
@@ -315,7 +316,12 @@ class AgentBridgeClient:
                 str(err.get("hint", "")),
                 err.get("details"),
             )
-        return slot.response.get("data") or {}
+        data = slot.response.get("data") or {}
+        # Some v1 operations (notably run_control/start) wrap game errors in a successful RPC.
+        if isinstance(data, dict) and data.get("ok") is False:
+            reason = data.get("error") or data.get("reason") or "Game rejected the action"
+            raise KitError(E_INVALID_STATE, f"{cmd}: {reason}", "Check game state and arguments.", data)
+        return data
 
     def read(self, cmd: str, args: Optional[Dict[str, Any]] = None, *, timeout: float = DEFAULT_REQ_TIMEOUT) -> Dict[str, Any]:
         """Execute a read-only command (no lease/seq required)."""

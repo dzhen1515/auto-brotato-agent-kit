@@ -11,8 +11,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-from ..errors import GAME_UNREACHABLE, KitError
+from ..errors import E_INVALID_STATE, GAME_UNREACHABLE, KitError
 from ..extensions import ExtensionManager
+from ..game_state import condition_vars, death_report, player_snapshot, reroll_price, upgrade_options
 from ..plugins import GROUP_RUNNER_HOOKS, apply_death_hooks, apply_shop_hooks, load_plugins
 from ..protocol import AgentBridgeClient
 from .job_manager import HEARTBEAT_INTERVAL_SEC, JobManager, atomic_write_json
@@ -75,14 +76,19 @@ class DecisionEngine:
     def resolve_strategy(self, char_id: str) -> Tuple[Dict[str, Any], str]:
         return self.store.resolve(char_id, capabilities=self.capabilities, free_reroll=self.free_reroll)
 
-    def _apply_combat_hooks(self, pol: Dict[str, Any], wave: int, stats: Dict[str, Any]) -> Dict[str, Any]:
+    def _apply_combat_hooks(
+        self, pol: Dict[str, Any], wave: int, stats: Dict[str, Any], player: Dict[str, Any]
+    ) -> Dict[str, Any]:
         for beh in self.ext_mgr.load_active_behaviors():
             for rule in (beh.get("hooks") or {}).get("combat_policy", []):
-                if eval_condition(str(rule.get("when", "always")), wave=wave, stats=stats):
+                if eval_condition(str(rule.get("when", "always")), wave=wave, stats=stats,
+                                  items=player.get("items"), extra_vars=condition_vars(player)):
                     pol.update(rule.get("set") or {})
         return pol
 
-    def compute_combat_policy(self, char_id: str, wave: int, stats: Dict[str, Any]) -> Dict[str, Any]:
+    def compute_combat_policy(
+        self, char_id: str, wave: int, stats: Dict[str, Any], *, player: Optional[Dict[str, Any]] = None
+    ) -> Dict[str, Any]:
         strat, _ = self.resolve_strategy(char_id)
         if strat and isinstance(strat.get("combat_policy_by_wave"), dict):
             cp_map = strat["combat_policy_by_wave"]
@@ -107,7 +113,7 @@ class DecisionEngine:
                     ):
                         if k in hp_ov:
                             pol[k] = hp_ov[k]
-                return self._apply_combat_hooks(pol, wave, stats)
+                return self._apply_combat_hooks(pol, wave, stats, player or {})
 
         profile = self.get_profile(char_id)
         arch = profile["archetype"]
@@ -155,7 +161,7 @@ class DecisionEngine:
                 pol = {"prefer_stationary": False, "aggression": 0.30, "kite_radius": 320.0, "greed": 0.50, "tree_priority": tree_p}
             else:
                 pol = {"prefer_stationary": False, "aggression": 0.40, "kite_radius": 300.0, "greed": 0.55, "tree_priority": tree_p}
-        return self._apply_combat_hooks(pol, wave, stats)
+        return self._apply_combat_hooks(pol, wave, stats, player or {})
 
     def item_priority_tier(
         self,
@@ -204,12 +210,14 @@ class DecisionEngine:
         """Decide `take` vs `recycle` for current item_box using strategy tiers + AI behavior extensions."""
         box = state.get("item_box") or {}
         iid = str(box.get("id") or box.get("item_id") or "").lower()
-        player = state.get("player") or {}
+        player = player_snapshot(state)
         stats = player.get("stats") or {}
-        items_map = player.get("items") if isinstance(player.get("items"), dict) else None
+        items_map = player["items"]
         for beh in self.ext_mgr.load_active_behaviors():
             for rule in (beh.get("hooks") or {}).get("item_box_override", []):
-                if iid in {x.lower() for x in rule.get("item_ids", [])} and eval_condition(str(rule.get("when", "always")), wave=wave, stats=stats, items=items_map):
+                if iid in {x.lower() for x in rule.get("item_ids", [])} and eval_condition(
+                    str(rule.get("when", "always")), wave=wave, stats=stats, items=items_map, extra_vars=condition_vars(player)
+                ):
                     return {"action": str(rule["action"])}
         if iid and not self.should_take_item(iid, char_id, stats, wave, items=items_map):
             return {"action": "recycle"}
@@ -217,13 +225,13 @@ class DecisionEngine:
 
     def decide_upgrade(self, state: Dict[str, Any], char_id: str, wave: int) -> Dict[str, Any]:
         """Score upgrade options against strategy wave order + targets and return best index (0..3)."""
-        opts = state.get("upgrades") or []
+        opts = upgrade_options(state)
         if not opts:
-            return {"action": "choose", "index": 0}
+            raise KitError(E_INVALID_STATE, "No upgrade cards available", "Refresh get_state before choosing.")
         strat, _ = self.resolve_strategy(char_id)
-        player = state.get("player") or {}
+        player = player_snapshot(state)
         stats = player.get("stats") or {}
-        items_map = player.get("items") if isinstance(player.get("items"), dict) else None
+        items_map = player["items"]
         up_map = strat.get("upgrade_stat_priority_by_wave") or {}
         _, band = get_wave_band(wave, up_map) if isinstance(up_map, dict) else ("", {})
         order = band.get("order") or []
@@ -231,7 +239,7 @@ class DecisionEngine:
         behaviors = self.ext_mgr.load_active_behaviors()
 
         best_idx = 0
-        best_score = -1.0
+        best_score = float("-inf")
         for idx, opt in enumerate(opts):
             uid = str(opt.get("id", "")).lower()
             tier = int(opt.get("tier", 1))
@@ -251,19 +259,21 @@ class DecisionEngine:
             for beh in behaviors:
                 for rule in (beh.get("hooks") or {}).get("upgrade_bonus", []):
                     short_r = str(rule.get("stat", "")).replace("stat_", "")
-                    if f"upgrade_{short_r}" in uid and eval_condition(str(rule.get("when", "always")), wave=wave, stats=stats, items=items_map):
+                    if f"upgrade_{short_r}" in uid and eval_condition(
+                        str(rule.get("when", "always")), wave=wave, stats=stats, items=items_map, extra_vars=condition_vars(player)
+                    ):
                         score += float(rule.get("bonus_score", 0.0))
             if score > best_score:
                 best_score = score
-                best_idx = idx
+                best_idx = int(opt.get("index", idx))
         return {"action": "choose", "index": best_idx}
 
     def decide_shop(self, state: Dict[str, Any], char_id: str, wave: int) -> List[Dict[str, Any]]:
         """Decide shop actions (buy high-priority items / matching weapons, then next_wave)."""
-        player = state.get("player") or {}
+        player = player_snapshot(state)
         gold = int(player.get("gold", 0))
         stats = player.get("stats") or {}
-        items_map = player.get("items") if isinstance(player.get("items"), dict) else None
+        items_map = player["items"]
         weapons = player.get("weapons") or []
         shop = state.get("shop") or {}
         slots = shop.get("slots") or []
@@ -273,90 +283,90 @@ class DecisionEngine:
         behaviors = self.ext_mgr.load_active_behaviors()
 
         actions: List[Dict[str, Any]] = []
-        scored_slots: List[Tuple[int, int, int]] = []
+        weapon_space = max_weapons - len(weapons)
+        scored_slots: List[Tuple[int, int, int, bool]] = []
         for idx, sl in enumerate(slots):
-            if sl.get("bought"):
+            if sl.get("bought") or sl.get("empty") or sl.get("can_buy") is False or sl.get("can_afford") is False:
                 continue
             price = int(sl.get("price", 99999))
             iid = str(sl.get("item_id") or sl.get("id") or "").lower()
             if not iid or price > gold:
                 continue
-            if iid.startswith("weapon_"):
-                if len(weapons) < max_weapons and any(kw in iid for kw in shop_wpns):
-                    scored_slots.append((3, -price, idx))
+            slot = int(sl.get("slot", idx))
+            if sl.get("type") == "weapon" or iid.startswith("weapon_"):
+                if weapon_space > 0 and any(kw in iid for kw in shop_wpns):
+                    scored_slots.append((3, -price, slot, True))
             else:
                 tier = self.item_priority_tier(iid, char_id, wave, stats, items=items_map)
                 for beh in behaviors:
                     for rule in (beh.get("hooks") or {}).get("shop_item_bonus", []):
-                        if iid in {x.lower() for x in rule.get("item_ids", [])} and eval_condition(str(rule.get("when", "always")), wave=wave, stats=stats, items=items_map):
+                        if iid in {x.lower() for x in rule.get("item_ids", [])} and eval_condition(
+                            str(rule.get("when", "always")), wave=wave, stats=stats, items=items_map, extra_vars=condition_vars(player)
+                        ):
                             tier += int(rule.get("bonus_tier", 0))
                 if tier >= 2:
-                    scored_slots.append((tier, -price, idx))
+                    scored_slots.append((tier, -price, slot, False))
 
         scored_slots.sort(reverse=True)
-        for _, neg_price, slot_idx in scored_slots:
+        for _, neg_price, slot_idx, is_weapon in scored_slots:
             price = -neg_price
-            if gold >= price:
+            if gold >= price and (not is_weapon or weapon_space > 0):
                 actions.append({"action": "buy", "slot": slot_idx})
                 gold -= price
+                if is_weapon:
+                    weapon_space -= 1
 
-        actions.extend(self._shop_lock_actions(slots, behaviors, wave, stats, items_map, player))
-        reroll = self._shop_reroll_action(shop, behaviors, wave, stats, items_map, player, gold)
+        bought = {a["slot"] for a in actions}
+        actions.extend(self._shop_lock_actions(slots, behaviors, wave, stats, player, bought, gold))
+        reroll = self._shop_reroll_action(shop, behaviors, wave, stats, player, gold)
         actions.append(reroll or {"action": "next_wave"})
         if self.runner_hooks:
             actions = apply_shop_hooks(self.runner_hooks, state, actions, {"char_id": char_id, "wave": wave})
         return actions
 
-    @staticmethod
-    def _hook_vars(player: Dict[str, Any], gold: Optional[int] = None) -> Dict[str, Any]:
-        items = player.get("items") if isinstance(player.get("items"), dict) else {}
-        return {
-            "hp": float(player.get("hp", 0) or 0),
-            "gold": float(player.get("gold", 0) if gold is None else gold),
-            "weapons_count": len(player.get("weapons") or []),
-            "items_count": sum(int(v) for v in items.values()) if items else 0,
-        }
-
-    def _shop_lock_actions(self, slots, behaviors, wave, stats, items_map, player) -> List[Dict[str, Any]]:
+    def _shop_lock_actions(self, slots, behaviors, wave, stats, player, bought, gold_left) -> List[Dict[str, Any]]:
         out: List[Dict[str, Any]] = []
-        bought = set()
-        xv = self._hook_vars(player)
+        handled = set(bought)
+        xv = condition_vars(player, gold_left)
         for beh in behaviors:
             for rule in (beh.get("hooks") or {}).get("shop_lock_rule", []):
                 ids = {x.lower() for x in rule.get("item_ids", [])}
-                if not eval_condition(str(rule.get("when", "always")), wave=wave, stats=stats, items=items_map, extra_vars=xv):
+                if not eval_condition(str(rule.get("when", "always")), wave=wave, stats=stats, items=player["items"], extra_vars=xv):
                     continue
                 for idx, sl in enumerate(slots):
                     iid = str(sl.get("item_id") or sl.get("id") or "").lower()
-                    if iid in ids and not sl.get("bought") and not sl.get("locked") and idx not in bought:
-                        bought.add(idx)
-                        out.append({"action": "lock", "slot": idx})
+                    slot = int(sl.get("slot", idx))
+                    if iid in ids and not sl.get("empty") and not sl.get("bought") and not sl.get("locked") and slot not in handled:
+                        handled.add(slot)
+                        out.append({"action": "lock", "slot": slot})
         return out
 
-    def _shop_reroll_action(self, shop, behaviors, wave, stats, items_map, player, gold_left) -> Optional[Dict[str, Any]]:
-        cost = int(shop.get("reroll_cost", 0) or 0)
+    def _shop_reroll_action(self, shop, behaviors, wave, stats, player, gold_left) -> Optional[Dict[str, Any]]:
+        cost = reroll_price(shop)
+        if cost is None or cost < 0:
+            return None
         used = self._reroll_counts.get(wave, 0)
-        xv = self._hook_vars(player, gold_left)
+        xv = condition_vars(player, gold_left)
         for beh in behaviors:
             for rule in (beh.get("hooks") or {}).get("shop_reroll_rule", []):
                 if used >= int(rule.get("max_rerolls", 1)):
                     continue
                 if gold_left - cost < int(rule.get("min_gold_after", 0)):
                     continue
-                if eval_condition(str(rule.get("when", "always")), wave=wave, stats=stats, items=items_map, extra_vars=xv):
+                if eval_condition(str(rule.get("when", "always")), wave=wave, stats=stats, items=player["items"], extra_vars=xv):
                     self._reroll_counts[wave] = used + 1
                     return {"action": "reroll"}
         return None
 
     def diagnose_death(self, report: Dict[str, Any]) -> List[Dict[str, Any]]:
-        """Run `death_diagnosis` behavior hooks against a death report; returns matched {tag, advice, source}."""
+        """Run death_diagnosis behavior hooks and return matched tags and advice."""
         wave = int(report.get("wave_reached", 0) or 0)
         stats = report.get("stats_at_death") or {}
         items = report.get("items") if isinstance(report.get("items"), dict) else None
         out: List[Dict[str, Any]] = []
         for beh in self.ext_mgr.load_active_behaviors():
             for rule in (beh.get("hooks") or {}).get("death_diagnosis", []):
-                if eval_condition(str(rule.get("when", "always")), wave=wave, stats=stats, items=items):
+                if eval_condition(str(rule.get("when", "always")), wave=wave, stats=stats, items=items, extra_vars=condition_vars(report)):
                     out.append({"tag": rule["tag"], "advice": rule.get("advice", "")})
         return out
 
@@ -425,7 +435,10 @@ class AutonomousRunner:
         if phase == "shop":
             self.client.write("shop_action", {"action": "next_wave"})
         elif phase == "upgrade":
-            self.client.write("decide_wave_reward", {"action": "choose", "index": 0})
+            # The upgrade panel may still be rendering its cards.
+            cards = upgrade_options(self.client.read("get_state"))
+            if cards:
+                self.client.write("decide_wave_reward", {"action": "choose", "index": int(cards[0].get("index", 0))})
         elif phase == "item_box":
             self.client.write("decide_wave_reward", {"action": "take"})
         elif phase in ("game_over", "run_end"):
@@ -449,6 +462,7 @@ class AutonomousRunner:
             zone_id = str(self.params.get("zone_id", "zone_1"))
             _, strat_ver = engine.resolve_strategy(char_id)
             waves_completed = 0
+            outcome: Dict[str, Any] = {}
 
             while not self._should_stop() and waves_completed < max_waves:
                 try:
@@ -461,7 +475,7 @@ class AutonomousRunner:
                     raise
 
                 phase = str(st.get("phase", "unknown"))
-                player = st.get("player") or {}
+                player = player_snapshot(st)
                 wave = int(player.get("wave", 0))
                 stats = player.get("stats") or {}
                 prog = {"run": 1, "wave": wave, "hp": player.get("hp", 0), "gold": player.get("gold", 0)}
@@ -494,14 +508,14 @@ class AutonomousRunner:
                     )
                 elif phase == "shop":
                     shop = st.get("shop") or {}
-                    engine.free_reroll = (shop.get("reroll_cost") == 0)
+                    engine.free_reroll = reroll_price(shop) == 0
                     engine.profiles = engine.store.load_profiles()
                     # Hot-reload strategy safely between waves (keep previous on error)
                     try:
                         _, strat_ver = engine.resolve_strategy(char_id)
                     except Exception as exc:
                         logger.warning("Strategy reload failed; keeping version %s: %s", strat_ver, exc)
-                    pol = engine.compute_combat_policy(char_id, wave + 1, stats)
+                    pol = engine.compute_combat_policy(char_id, wave + 1, stats, player=player)
                     self.client.write("set_threat_config", pol)
                     shop_acts = engine.decide_shop(st, char_id, wave)
                     for act in shop_acts:
@@ -516,12 +530,16 @@ class AutonomousRunner:
                     dec = engine.decide_item_box(st, char_id, wave)
                     self.client.write("decide_wave_reward", dec)
                 elif phase == "upgrade":
+                    if not upgrade_options(st):
+                        time.sleep(0.15)
+                        continue
                     dec = engine.decide_upgrade(st, char_id, wave)
                     self.client.write("decide_wave_reward", dec)
                 elif phase in ("game_over", "run_end"):
-                    run_won = bool((st.get("run_result") or {}).get("run_won", False))
-                    if not run_won:
-                        report: Dict[str, Any] = {"character_id": char_id, "wave_reached": wave, "stats_at_death": stats}
+                    result = st.get("run_result") or {}
+                    outcome = {"run_won": result.get("run_won"), "wave_reached": result.get("wave_reached", wave)}
+                    if outcome["run_won"] is False:
+                        report = death_report(st, char_id)
                         diag = engine.diagnose_death(report)
                         if diag:
                             report["diagnosis"] = diag
@@ -533,7 +551,9 @@ class AutonomousRunner:
                     time.sleep(0.4)
 
             final_status = "stopped" if self._should_stop() else "completed"
-            self._update_job_state(status=final_status, result={"waves_completed": waves_completed, "strategy_version": strat_ver})
+            self._update_job_state(
+                status=final_status, result={"waves_completed": waves_completed, "strategy_version": strat_ver, **outcome}
+            )
             return 0
         except KitError as exc:
             self._update_job_state(status="failed", error=exc.to_dict())

@@ -18,13 +18,14 @@ from ..errors import (
 )
 from ..ext_schema import describe_schema
 from ..extensions import ExtensionManager
+from ..game_state import player_snapshot
 from ..macros import MacroRunner
 from ..plugins import register_mcp_plugins
 from ..paths import resolve_brotato_user_dir
 from ..protocol import AgentBridgeClient
 from ..runner.engine import DecisionEngine
 from ..runner.job_manager import JobManager
-from ..runner.strategy import StrategyStore, validate_threat_patch
+from ..runner.strategy import StrategyStore, validate_character_id, validate_threat_patch
 from ..runner.telemetry import TelemetryStore
 from .common import configure_mcp_stdio, err_result, ok_result
 
@@ -115,7 +116,7 @@ def create_controller_server(cfg: Optional[KitConfig] = None) -> MCPServer:
             raw = _client().read("get_state")
             if verbose:
                 return raw
-            player = raw.get("player") or {}
+            player = player_snapshot(raw)
             summary: Dict[str, Any] = {
                 "phase": raw.get("phase"),
                 "wave": player.get("wave"),
@@ -131,6 +132,7 @@ def create_controller_server(cfg: Optional[KitConfig] = None) -> MCPServer:
                 summary["shop"] = raw["shop"]
             if "inventory" in inc:
                 summary["weapons"] = player.get("weapons")
+                summary["items"] = player["items"]
                 summary["stats"] = player.get("stats")
             if "threats" in inc and "combat" in raw:
                 summary["threats"] = raw["combat"]
@@ -192,7 +194,7 @@ def create_controller_server(cfg: Optional[KitConfig] = None) -> MCPServer:
                 last_phase = _PHASE_ALIAS.get(raw_p, raw_p)
                 if last_phase in targets:
                     st = c.read("get_state")
-                    player = st.get("player") or {}
+                    player = player_snapshot(st)
                     summary = {"wave": player.get("wave"), "gold": player.get("gold"), "hp": player.get("hp"), "max_hp": player.get("max_hp")}
                     return {"reached": True, "phase": last_phase, "waited_ms": int((time.monotonic() - start) * 1000), "state": summary}
                 if time.monotonic() >= deadline:
@@ -319,7 +321,14 @@ def create_controller_server(cfg: Optional[KitConfig] = None) -> MCPServer:
     ) -> types.CallToolResult:
         """Launch a detached autonomous runner job immediately returning {job_id}."""
         def _do() -> Dict[str, Any]:
+            validate_character_id(character_id)
+            if max_waves < 1 or not 0 <= danger <= 5:
+                raise KitError(E_BAD_REQUEST, "max_waves must be positive and danger must be 0..5")
             _check_runner_inactive()
+            # A recent manual action keeps the controller's lease for up to 10 s.
+            # The detached runner authenticates with its own client_id.
+            if state["client"] is not None:
+                state["client"].release_control()
             job = state["jobs"].start_job(
                 {
                     "character_id": character_id,
@@ -330,7 +339,7 @@ def create_controller_server(cfg: Optional[KitConfig] = None) -> MCPServer:
                 }
             )
             if job.get("detach") == "best_effort":
-                job["hint"] = "Parent job object prevented breakaway; if Harness closes early, run `brotato-kit runner start` in a terminal."
+                job["hint"] = "Keep the harness open until the job finishes. Check detachment with `brotato-kit doctor --runner-survival`."
             return job
 
         try:
@@ -465,7 +474,9 @@ def create_controller_server(cfg: Optional[KitConfig] = None) -> MCPServer:
                 if kind != "macro":
                     raise KitError(E_BAD_REQUEST, "action='run' is only valid for kind='macro'")
                 opts = payload or {}
-                execute = bool(opts.get("execute", False))
+                execute = opts.get("execute", False)
+                if not isinstance(execute, bool):
+                    raise KitError(E_BAD_REQUEST, "Macro `execute` must be a JSON boolean")
                 macro = ext.load_macro(name)
                 if execute:
                     _check_runner_inactive()

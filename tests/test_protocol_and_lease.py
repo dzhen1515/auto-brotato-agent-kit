@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from brotato_kit.errors import E_AUTH, E_LEASE_HELD, E_PROTOCOL_VERSION, RUNNER_ACTIVE, KitError
+from brotato_kit.errors import E_AUTH, E_INVALID_STATE, E_LEASE_HELD, E_PROTOCOL_VERSION, RUNNER_ACTIVE, KitError
 from brotato_kit.protocol import AgentBridgeClient
 from tests.fake_game_server import FakeGameServer
 
@@ -36,6 +36,15 @@ class TestProtocolV1(unittest.TestCase):
         with self.assertRaises(KitError) as ctx:
             c.connect()
         self.assertEqual(ctx.exception.code, E_AUTH)
+
+    def test_game_rejection_inside_successful_rpc(self) -> None:
+        client = AgentBridgeClient(user_dir=self.user_dir)
+        self.addCleanup(client.close)
+        with self.assertRaises(KitError) as caught:
+            client.write("run_control", {"action": "start", "character_id": ""})
+        self.assertEqual(caught.exception.code, E_INVALID_STATE)
+        self.assertIn("character_id_required", caught.exception.message)
+        self.assertEqual(self.srv.phase, "shop")
 
     def test_protocol_version_mismatch(self) -> None:
         srv2 = FakeGameServer(protocol_version=99).start()

@@ -12,6 +12,7 @@ import re
 from typing import Any, Callable, Dict, List, Optional
 
 from .errors import STRATEGY_INVALID, KitError
+from .game_state import condition_vars, death_report, player_snapshot
 from .runner.safe_eval import eval_condition, validate_condition
 from .runner.strategy import validate_threat_patch
 
@@ -108,18 +109,12 @@ def validate_macro_extension(payload: Dict[str, Any]) -> None:
 
 
 def _ctx_vars(state: Dict[str, Any]) -> Dict[str, Any]:
-    player = state.get("player") or {}
-    items = player.get("items") if isinstance(player.get("items"), dict) else {}
+    player = player_snapshot(state)
     return {
-        "wave": int(player.get("wave", 0) or 0),
+        "wave": int(player.get("wave", state.get("wave", 0)) or 0),
         "stats": player.get("stats") or {},
-        "items": items,
-        "extra": {
-            "hp": float(player.get("hp", 0) or 0),
-            "gold": float(player.get("gold", 0) or 0),
-            "weapons_count": len(player.get("weapons") or []),
-            "items_count": sum(int(v) for v in items.values()) if items else 0,
-        },
+        "items": player["items"],
+        "extra": condition_vars(player),
     }
 
 
@@ -179,7 +174,9 @@ class MacroRunner:
         if op == "get_state":
             return self.read_state() if (execute and self.read_state) else st
         if op == "compute_combat_policy":
-            return eng.compute_combat_policy(cid, c["wave"] + int(args.get("wave_offset", 1)), c["stats"])
+            return eng.compute_combat_policy(
+                cid, c["wave"] + int(args.get("wave_offset", 1)), c["stats"], player=player_snapshot(st)
+            )
         if op == "decide_shop":
             return eng.decide_shop(st, cid, c["wave"])
         if op == "decide_upgrade":
@@ -187,7 +184,7 @@ class MacroRunner:
         if op == "decide_item_box":
             return eng.decide_item_box(st, cid, c["wave"])
         if op == "diagnose_death":
-            return eng.diagnose_death({"character_id": cid, "wave_reached": c["wave"], "stats_at_death": c["stats"]})
+            return eng.diagnose_death(death_report(st, cid))
         if op == "note":
             return {"note": str(args.get("text", ""))}
         # mutating ops
