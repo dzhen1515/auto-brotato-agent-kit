@@ -1,7 +1,9 @@
 extends Node
 
 const LOG_NAME := "LocalAI-AgentBridge:TCP"
-const MOD_VERSION := "0.5.5"
+const MOD_VERSION := "0.5.6"
+const STEAM_DLCS := {"abyssal_terrors": 2868390, "primal_dread": 4498220}
+const ZONE_DLCS := {"zone_2": "abyssal_terrors", "zone_3": "primal_dread"}
 const PROTOCOL_VERSION := 1
 const HOST := "127.0.0.1"
 const DEFAULT_PORT := 18888
@@ -20,6 +22,7 @@ var _bg_settings_applied := false
 var _disable_focus_pause_enabled := true
 var _mute_audio_requested := false
 var _last_broadcast_phase := ""
+var _game_version := "unknown"
 
 # Lease & client_id-scoped idempotency state (Protocol v1)
 var _lease := {} # {lease, client_id, expires_at_ms, peer}
@@ -58,14 +61,28 @@ const KEY_STATS := [
 ]
 
 
-func _get_game_version() -> String:
+func _detect_game_version() -> String:
 	if ProjectSettings.has_setting("application/config/version"):
-		return str(ProjectSettings.get_setting("application/config/version"))
+		var version := str(ProjectSettings.get_setting("application/config/version"))
+		if version != "" and version != "unknown":
+			return version
+	# Steam 1.2.0.8 reports the version in the startup banner only.
+	var log_file := File.new()
+	if log_file.open("user://logs/godot.log", File.READ) == OK:
+		for _i in range(16):
+			if log_file.eof_reached():
+				break
+			var line := log_file.get_line()
+			if line.begins_with("Brotato v"):
+				log_file.close()
+				return line.trim_prefix("Brotato v").strip_edges()
+		log_file.close()
 	return "unknown"
 
 
 func _ready() -> void:
 	pause_mode = Node.PAUSE_MODE_PROCESS
+	_game_version = _detect_game_version()
 	_load_mod_runtime_config()
 	# Remove stale discovery file from previous sessions
 	var d := Directory.new()
@@ -108,7 +125,7 @@ func _write_discovery_file(error_msg: String) -> void:
 		"token": auth_token,
 		"protocol": PROTOCOL_VERSION,
 		"mod_version": MOD_VERSION,
-		"game_version": _get_game_version(),
+		"game_version": _game_version,
 		"pid": OS.get_process_id(),
 		"started_at": OS.get_unix_time()
 	}
@@ -304,30 +321,37 @@ func _hash_id_list(arr) -> String:
 	return PoolStringArray(ids).join("\n").sha256_text().left(16)
 
 
+func _installed_dlcs() -> Array:
+	# ZoneService lists the DLC maps even on a base-game-only account.
+	var installed := []
+	if Engine.has_singleton("Steam"):
+		var api = Engine.get_singleton("Steam")
+		if api.has_method("isDLCInstalled"):
+			for key in STEAM_DLCS:
+				if api.call("isDLCInstalled", STEAM_DLCS[key]):
+					installed.append(key)
+	return installed
+
+
 func _collect_env_capabilities() -> Dictionary:
 	var max_w := 6
 	var rd = get_node_or_null("/root/RunData")
 	if rd != null and _has_property(rd, "max_weapons"):
 		max_w = int(rd.get("max_weapons"))
 	var loaded_mods := []
-	var ml = get_node_or_null("/root/ModLoader")
-	if ml != null and _has_property(ml, "mod_data"):
-		var md = ml.get("mod_data")
-		if typeof(md) == TYPE_DICTIONARY:
-			for k in md.keys():
-				var mver := "unknown"
-				var mobj = md[k]
-				if mobj != null and _has_property(mobj, "manifest") and mobj.get("manifest") != null:
-					var man = mobj.get("manifest")
-					if _has_property(man, "version_number"):
-						mver = str(man.get("version_number"))
-				loaded_mods.append({"id": str(k), "version": mver})
-	var dlc_ids := []
-	var zs = get_node_or_null("/root/ZoneService")
-	if zs != null and _has_property(zs, "zones"):
-		var zs_arr = zs.get("zones")
-		if typeof(zs_arr) == TYPE_ARRAY and zs_arr.size() > 1:
-			dlc_ids.append("abyssal_terrors")
+	var loader = get_node_or_null("/root/ModLoader")
+	var md = ModLoaderMod.get_mod_data_all()
+	for k in md.keys():
+		# The Steam loader keeps metadata for disabled mods. Only enabled mains become children.
+		if not ModLoaderMod.is_mod_loaded(k) or (loader != null and not loader.has_node(str(k))):
+			continue
+		var mver := "unknown"
+		var mobj = md[k]
+		if mobj != null and _has_property(mobj, "manifest") and mobj.get("manifest") != null:
+			var man = mobj.get("manifest")
+			if _has_property(man, "version_number"):
+				mver = str(man.get("version_number"))
+		loaded_mods.append({"id": str(k), "version": mver})
 	var items_h := ""
 	var chars_h := ""
 	var isrv = get_node_or_null("/root/ItemService")
@@ -338,7 +362,7 @@ func _collect_env_capabilities() -> Dictionary:
 			chars_h = _hash_id_list(isrv.get("characters"))
 	return {
 		"max_weapons": max_w,
-		"dlc_ids": dlc_ids,
+		"dlc_ids": _installed_dlcs(),
 		"loaded_mods": loaded_mods,
 		"items_hash": items_h,
 		"characters_hash": chars_h
@@ -427,7 +451,7 @@ func _handle_v1_or_legacy(client_item: Dictionary, raw: String) -> Dictionary:
 		return _v1_ok(req_id, {
 			"protocol": PROTOCOL_VERSION,
 			"mod_version": MOD_VERSION,
-			"game_version": _get_game_version(),
+			"game_version": _game_version,
 			"env_capabilities": _collect_env_capabilities()
 		})
 
@@ -475,9 +499,9 @@ func _handle_v1_or_legacy(client_item: Dictionary, raw: String) -> Dictionary:
 			var rem := int(max(0, int(cur["expires_at_ms"]) - OS.get_ticks_msec()))
 			return _v1_err(req_id, "E_LEASE_HELD", "Control lease held by another client", "Retry later", {"holder": cur["client_id"], "expires_in_ms": rem})
 		var lid := Crypto.new().generate_random_bytes(12).hex_encode()
-		var exp := OS.get_ticks_msec() + ttl_ms
-		_lease = {"lease": lid, "client_id": cid, "expires_at_ms": exp, "peer": peer}
-		return _v1_ok(req_id, {"lease": lid, "expires_at_ms": exp})
+		var expires_at_ms := OS.get_ticks_msec() + ttl_ms
+		_lease = {"lease": lid, "client_id": cid, "expires_at_ms": expires_at_ms, "peer": peer}
+		return _v1_ok(req_id, {"lease": lid, "expires_at_ms": expires_at_ms})
 	if cmd == "renew_control":
 		var cur := _active_lease()
 		if cur.empty() or str(cur.get("lease", "")) != str(req.get("lease", "")):
@@ -561,7 +585,7 @@ func _dispatch_write_v1(req_id: String, cmd: String, args: Dictionary) -> Dictio
 			else:
 				return _v1_err(req_id, "E_BAD_REQUEST", "Invalid shop_action: " + act, "Use buy|lock|unlock|reroll|combine|recycle|next_wave")
 			if not bool(out.get("ok", false)):
-				return _v1_err(req_id, "E_INVALID_STATE", str(out.get("error", "shop_action_failed")), "Verify phase=shop and slot/gold")
+				return _v1_err(req_id, "E_INVALID_STATE", str(out.get("reason", out.get("error", "shop_action_failed"))), "Verify phase=shop and slot/gold")
 			return _v1_ok(req_id, out)
 		"decide_wave_reward":
 			var act := str(args.get("action", ""))
@@ -575,7 +599,7 @@ func _dispatch_write_v1(req_id: String, cmd: String, args: Dictionary) -> Dictio
 			else:
 				return _v1_err(req_id, "E_BAD_REQUEST", "Invalid decide_wave_reward action: " + act, "Use take|recycle|choose|reroll")
 			if not bool(out.get("ok", false)):
-				return _v1_err(req_id, "E_INVALID_STATE", str(out.get("error", "reward_action_failed")), "Verify current phase")
+				return _v1_err(req_id, "E_INVALID_STATE", str(out.get("reason", out.get("error", "reward_action_failed"))), "Verify current phase")
 			return _v1_ok(req_id, out)
 		_:
 			return _v1_err(req_id, "E_UNKNOWN_CMD", "Unknown command: " + cmd, "Check Protocol v1 commands")
@@ -1131,6 +1155,8 @@ func _start_new_run(character_id: String, weapon_id: String, danger: int, zone_i
 	var zone_obj = zinfo["obj"]
 	var resolved_zone_int: int = zinfo["int_id"]
 	var resolved_zone_str: String = zinfo["str_id"]
+	if ZONE_DLCS.has(resolved_zone_str) and not (ZONE_DLCS[resolved_zone_str] in _installed_dlcs()):
+		return {"ok": false, "error": "dlc_not_installed", "zone_id": resolved_zone_str}
 
 	var sw = char_data.get("starting_weapons")
 	var weapon_data = _find_starting_weapon(item_service, progress_data, char_data, weapon_id)
@@ -1358,8 +1384,10 @@ func _extract_desc(data) -> String:
 	if data == null:
 		return ""
 	if data.has_method("get_effects_text"):
-		return str(data.get_effects_text())
-	if data.get("description") != null:
+		var effects_text = data.get_effects_text()
+		if typeof(effects_text) == TYPE_STRING and effects_text != "":
+			return effects_text
+	if typeof(data.get("description")) == TYPE_STRING:
 		return tr(str(data.get("description")))
 	return ""
 
@@ -1523,6 +1551,8 @@ func _get_p0_items(run_data) -> Array:
 			if it == null:
 				continue
 			var item_id := str(it.get("my_id"))
+			if item_id.begins_with("character_"):
+				continue
 			if not counts.has(item_id):
 				counts[item_id] = {"id": item_id, "name": tr(str(it.get("name"))), "count": 0}
 			counts[item_id]["count"] += 1

@@ -143,10 +143,10 @@ def load_config(
     port_raw = _pick("port", "BROTATO_KIT_PORT", "game", "port", 18888)
     try:
         port = int(port_raw)
-        if not (1 <= port <= 65535):
+        if not (1024 <= port <= 65535):
             raise ValueError("port out of range")
     except Exception as exc:
-        raise KitError(CONFIG_INVALID, f"Invalid port: {port_raw}", "Set a valid TCP port (1-65535).") from exc
+        raise KitError(CONFIG_INVALID, f"Invalid port: {port_raw}", "Set an AgentBridge port (1024-65535).") from exc
 
     default_state = (proj_root / "state") if proj_root else plat_state
     default_state_src = "project_root" if proj_root else "platform_default"

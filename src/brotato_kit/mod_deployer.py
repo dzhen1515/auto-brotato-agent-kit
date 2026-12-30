@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -10,12 +11,13 @@ import zipfile
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from . import MOD_ID, __version__
-from .errors import DEPLOY_GAME_RUNNING, KitError
+from . import BROTATO_APP_ID, MOD_ID, __version__
+from .errors import CONFIG_INVALID, DEPLOY_GAME_RUNNING, KitError
 from .paths import (
     detect_brotato_dir,
     detect_steam_roots,
     detect_workshop_dir,
+    find_duplicate_agent_bridge_mods,
     get_assets_root,
     resolve_brotato_user_dir,
 )
@@ -25,13 +27,22 @@ def is_brotato_running() -> bool:
     """Detect whether Brotato game process is currently active (best-effort cross-OS)."""
     try:
         if sys.platform == "win32":
-            out = subprocess.check_output(
-                ["tasklist", "/FI", "IMAGENAME eq Brotato.exe", "/NH"],
-                stderr=subprocess.DEVNULL,
-                text=True,
-                timeout=3,
-            )
-            return "Brotato.exe" in out
+            try:
+                out = subprocess.check_output(
+                    ["tasklist", "/FI", "IMAGENAME eq Brotato.exe", "/NH"],
+                    stderr=subprocess.DEVNULL, timeout=3,
+                )
+                return b"brotato.exe" in out.lower()
+            except (OSError, subprocess.SubprocessError):
+                # Restricted Windows sessions may deny tasklist even when the game is visible.
+                if not shutil.which("pwsh"):
+                    return False
+                out = subprocess.check_output(
+                    ["pwsh", "-NoProfile", "-NonInteractive", "-Command",
+                     "(Get-Process -Name Brotato -ErrorAction SilentlyContinue).Id"],
+                    stderr=subprocess.DEVNULL, timeout=5,
+                )
+                return bool(out.strip())
         out = subprocess.check_output(
             ["pgrep", "-f", "Brotato"],
             stderr=subprocess.DEVNULL,
@@ -41,6 +52,21 @@ def is_brotato_running() -> bool:
         return bool(out.strip())
     except Exception:
         return False
+
+
+def _bridge_target(game_dir: Path, workshop_item: Optional[str]) -> Path:
+    """Only use an explicitly selected existing Workshop directory in this game's library."""
+    if workshop_item is None:
+        return game_dir / "mods" / f"{MOD_ID}.zip"
+    if not isinstance(workshop_item, str) or not re.fullmatch(r"[1-9][0-9]{0,19}", workshop_item):
+        raise KitError(CONFIG_INVALID, "Expected a numeric Steam Workshop item ID")
+    library = game_dir.resolve().parent.parent
+    root = library / "workshop" / "content" / BROTATO_APP_ID
+    item = root / workshop_item
+    if not item.is_dir() or item.resolve() != item:
+        raise KitError(CONFIG_INVALID, f"Workshop item folder not found or redirected: {item}",
+                       "Select an existing item in the same Steam library as Brotato.")
+    return item / f"{MOD_ID}.zip"
 
 
 def build_and_validate_mod_zip(output_zip: Path, *, mod_source_dir: Optional[Path] = None) -> Dict[str, Any]:
@@ -57,6 +83,9 @@ def build_and_validate_mod_zip(output_zip: Path, *, mod_source_dir: Optional[Pat
 
     output_zip.parent.mkdir(parents=True, exist_ok=True)
     tmp_zip = output_zip.with_suffix(".zip.tmp")
+    backup = output_zip.with_suffix(".zip.bak")
+    if any(path.is_symlink() for path in (output_zip, tmp_zip, backup)):
+        raise KitError(CONFIG_INVALID, "Refusing to write through a redirected bridge archive")
     entries = []
     with zipfile.ZipFile(tmp_zip, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         for file_path in sorted(src_dir.rglob("*")):
@@ -78,7 +107,7 @@ def build_and_validate_mod_zip(output_zip: Path, *, mod_source_dir: Optional[Pat
             raise ValueError("Zip validation failed: backslash path found in zip entry")
 
     if output_zip.exists():
-        shutil.copy2(output_zip, output_zip.with_suffix(".zip.bak"))
+        shutil.copy2(output_zip, backup)
     tmp_zip.replace(output_zip)
 
     return {
@@ -127,9 +156,10 @@ def deploy_mod(
     user_dir: Optional[Path] = None,
     mute_game: Optional[bool] = None,
     port: int = 18888,
+    workshop_item: Optional[str] = None,
     check_running: bool = True,
 ) -> Dict[str, Any]:
-    """Deploy LocalAI-AgentBridge.zip into `<Brotato>/mods/` with backup and validation."""
+    """Deploy to mods/ or an explicitly selected Steam Workshop item directory."""
     if check_running and is_brotato_running():
         raise KitError(
             DEPLOY_GAME_RUNNING,
@@ -146,7 +176,15 @@ def deploy_mod(
             "Pass `--game-dir <path>` or set `BROTATO_KIT_GAME_DIR`.",
         )
 
-    target_zip = bdir / "mods" / f"{MOD_ID}.zip"
+    if not 1024 <= port <= 65535:
+        raise KitError(CONFIG_INVALID, "AgentBridge port must be in 1024..65535")
+    target_zip = _bridge_target(bdir, workshop_item)
+    wdir = detect_workshop_dir(bdir, roots)
+    others = [p for p in find_duplicate_agent_bridge_mods(bdir, wdir) if p.resolve() != target_zip.resolve()]
+    if others:
+        raise KitError(CONFIG_INVALID, "Another AgentBridge archive is already installed",
+                       "Select the existing --workshop-item ID or back up the other bridge outside the loader directories.",
+                       {"archives": [str(p) for p in others]})
     info = build_and_validate_mod_zip(target_zip)
 
     udir = resolve_brotato_user_dir(explicit_user_dir=user_dir, steam_roots=roots)
@@ -156,8 +194,9 @@ def deploy_mod(
     else:
         info["mod_config_path"] = None
     info["brotato_dir"] = str(bdir)
-    wdir = detect_workshop_dir(bdir, roots)
     info["workshop_dir"] = str(wdir) if wdir else None
+    if workshop_item is None:
+        info["hint"] = "Steam may ignore mods/. Confirm the running bridge with setup --check after launch."
     return info
 
 
@@ -166,6 +205,7 @@ def undeploy_mod(
     game_dir: Optional[Path] = None,
     steam_dir: Optional[Path] = None,
     restore_backup: bool = False,
+    workshop_item: Optional[str] = None,
     check_running: bool = True,
 ) -> Dict[str, Any]:
     """Remove deployed LocalAI-AgentBridge.zip (and optionally restore .bak)."""
@@ -180,7 +220,7 @@ def undeploy_mod(
     if bdir is None:
         return {"removed": False, "reason": "brotato_dir_not_found"}
 
-    target_zip = bdir / "mods" / f"{MOD_ID}.zip"
+    target_zip = _bridge_target(bdir, workshop_item)
     bak_zip = target_zip.with_suffix(".zip.bak")
     removed = False
     if target_zip.exists():

@@ -75,6 +75,21 @@ def _check_runner_survival(state_dir: Path) -> Dict[str, Any]:
     st2 = jm.get_status(jid)
     alive = (st1.get("heartbeat_at") != st2.get("heartbeat_at")) or st2.get("status") == "completed"
     jm.stop_job(jid, wait_sec=3.0)
+    if sys.platform == "win32":
+        # The dummy runner writes its final status before Windows closes the inherited log handle.
+        import _winapi
+
+        try:
+            handle = _winapi.OpenProcess(_winapi.SYNCHRONIZE, False, job["pid"])
+        except OSError as exc:
+            if exc.winerror != 87:  # ERROR_INVALID_PARAMETER: process already gone
+                raise
+        else:
+            try:
+                if _winapi.WaitForSingleObject(handle, 3000) != _winapi.WAIT_OBJECT_0:
+                    return {"ok": False, "job_id": jid, "error": "Diagnostic runner did not exit"}
+            finally:
+                _winapi.CloseHandle(handle)
     return {"ok": alive, "job_id": jid, "detach": job.get("detach"), "parent_exited": True, "status": st2.get("status")}
 
 
@@ -115,7 +130,9 @@ def run_doctor(cfg: KitConfig, *, runner_survival: bool = False) -> Dict[str, An
     c = AgentBridgeClient(host=cfg.host, port=cfg.port, user_dir=udir)
     try:
         hs = c.connect(max_retries=1)
-        checks.append({"id": "game_tcp_handshake", "ok": True, "detail": hs})
+        version_ok = hs.get("mod_version") == __version__
+        checks.append({"id": "game_tcp_handshake", "ok": version_ok, "detail": hs})
+        ok_all = ok_all and version_ok
         c.close()
     except KitError as exc:
         checks.append({"id": "game_tcp_handshake", "ok": False, "detail": exc.to_dict()})
@@ -173,7 +190,7 @@ def run_setup(
     # 4. An already deployed bridge does not require a running game to be closed.
     dups = find_duplicate_agent_bridge_mods(bdir, wdir)
     deployed_ver = _read_mod_zip_version(dups[0]) if dups else None
-    mod_ok = deployed_ver == __version__
+    mod_ok = len(dups) == 1 and deployed_ver == __version__
     running = is_brotato_running()
     needs_close = running and not mod_ok
     steps.append(
@@ -188,17 +205,28 @@ def run_setup(
     )
 
     # 5. mod_deployed (verify BOTH existence AND version == __version__: P0-13)
-    if not mod_ok and not check_only and yes and bdir and not running and len(dups) <= 1:
+    local_zip = bdir / "mods" / f"{MOD_ID}.zip" if bdir else None
+    local_target = not dups or dups == [local_zip]
+    if not mod_ok and not check_only and yes and bdir and not running and local_target:
         deploy_mod(game_dir=bdir, user_dir=udir, port=cfg.port, check_running=False)
         dups = find_duplicate_agent_bridge_mods(bdir, wdir)
         deployed_ver = _read_mod_zip_version(dups[0]) if dups else None
-        mod_ok = len(dups) >= 1 and deployed_ver == __version__
+        mod_ok = len(dups) == 1 and deployed_ver == __version__
+    deploy_hint = "Run `uv run brotato-kit deploy-mod`"
+    if len(dups) > 1:
+        deploy_hint = "Back up duplicate bridge archives outside the game and Workshop directories first"
+    elif not local_target:
+        item = dups[0].parent
+        if item.parent == wdir and item.name.isdecimal() and dups[0].name == f"{MOD_ID}.zip":
+            deploy_hint = f"Update the existing bridge with `uv run brotato-kit deploy-mod --workshop-item {item.name}`"
+        else:
+            deploy_hint = "Check the existing custom AgentBridge location before updating"
     steps.append(
         {
             "id": "mod_deployed",
             "status": "ok" if mod_ok else "todo",
             "detail": f"{dups[0]} (v{deployed_ver})" if dups else "LocalAI-AgentBridge.zip not deployed",
-            "next_action": "" if mod_ok else f"Run `uv run brotato-kit deploy-mod` (expected v{__version__}, found v{deployed_ver})",
+            "next_action": "" if mod_ok else f"{deploy_hint} (expected v{__version__}, found v{deployed_ver})",
             "needs_user": not mod_ok,
             "needs_restart": "game" if not mod_ok else None,
         }
@@ -211,7 +239,7 @@ def run_setup(
             "id": "duplicate_mods",
             "status": "ok" if dup_ok else "fail",
             "detail": [str(p) for p in dups],
-            "next_action": "" if dup_ok else "Remove duplicate LocalAI-AgentBridge.zip from mods/ or workshop/",
+            "next_action": "" if dup_ok else "Back up duplicate LocalAI-AgentBridge.zip files outside the loader directories",
             "needs_user": not dup_ok,
             "needs_restart": None,
         }
@@ -262,20 +290,25 @@ def run_setup(
     # 9. game_reachable
     reachable = False
     reach_detail = "Not connected"
+    reach_next = "Launch Brotato via `brotato-kit launch`"
     c = AgentBridgeClient(host=cfg.host, port=cfg.port, user_dir=udir)
     try:
         hs = c.connect(max_retries=1)
-        reachable = True
+        reachable = hs.get("mod_version") == __version__
         reach_detail = f"Connected (protocol={hs.get('protocol')}, mod={hs.get('mod_version')})"
+        reach_next = f"Restart Brotato with AgentBridge v{__version__}. Check for an older Workshop copy."
         c.close()
     except KitError as exc:
         reach_detail = str(exc)
+        if running:
+            reach_next = ("Check logs/modloader.log for disabled mods, missing ZIPs or script errors. "
+                          "Steam may ignore mods/. See docs/DEPENDENCIES.md for --workshop-item.")
     steps.append(
         {
             "id": "game_reachable",
             "status": "ok" if reachable else "todo",
             "detail": reach_detail,
-            "next_action": "" if reachable else "Launch Brotato via `brotato-kit launch`",
+            "next_action": "" if reachable else reach_next,
             "needs_user": not reachable,
             "needs_restart": "game" if not reachable else None,
         }

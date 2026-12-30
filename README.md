@@ -2,15 +2,15 @@
 
 **把原版《土豆兄弟（Brotato）》變成 AI Agent 可直接操作的結構化 MCP 服務。**
 
-跨機器、跨 Harness（Claude Code / Cursor / Antigravity / Codex）可復用的自動通關 MCP 套件，支援原版 `v1.0`–`v1.2.0.4`（Steam 版）。
-**不需要任何第三方工作坊 Mod**——只需部署本套件自帶的 `LocalAI-AgentBridge v0.5.5` 通訊橋接器。
+跨機器、跨 Harness（Claude Code / Cursor / Antigravity / Codex）可復用的自動通關 MCP 套件，支援原版 `v1.0`–`v1.2.0.8`（Steam 版）。
+Windows Steam `v1.2.0.8` 已實測自動開局、戰鬥、升級與購物。啟動後請確認 `setup --check --json` 回傳 `ready=true`。
 
 | 項目 | 值 |
 | :--- | :--- |
 | GitHub 倉庫 | `auto-brotato-agent-kit` |
 | Python 套件名 | `brotato-agent-kit` |
 | CLI 指令 | `brotato-kit` |
-| 橋接器版本 | `LocalAI-AgentBridge v0.5.5`（AgentBridge Protocol v1） |
+| 橋接器版本 | `LocalAI-AgentBridge v0.5.6`（AgentBridge Protocol v1） |
 | Python | `>= 3.11`（`.python-version` 指定 `3.12`） |
 | 唯一第三方依賴 | `mcp>=2.3,<3`（僅 MCP stdio 伺服器使用） |
 
@@ -67,11 +67,11 @@
              ▼                                    │  隨包離線 Wiki 語料        │
 ┌──────────────────────────┐                      │  595 篇 .md（純文本）      │
 │ LocalAI-AgentBridge      │                      │  零圖片／零向量化／零 GPU   │
-│ v0.5.5（Godot ModLoader）│                      └──────────────────────────┘
+│ v0.5.6（Godot ModLoader）│                      └──────────────────────────┘
 │ + 60Hz 威脅度熱力圖走位    │
 └────────────┬─────────────┘
              ▼
-   《土豆兄弟》原版 v1.0–v1.2.0.4（Steam）
+   《土豆兄弟》原版 v1.0–v1.2.0.8（Steam）
 ```
 
 **分工**：`controller` 負責「動」遊戲，`rag` 負責「查」知識；兩者互不依賴。
@@ -80,11 +80,11 @@
 
 ## 四大核心能力
 
-### 1. `LocalAI-AgentBridge v0.5.5`（遊戲內橋接器）
+### 1. `LocalAI-AgentBridge v0.5.6`（遊戲內橋接器）
 
 - **AgentBridge Protocol v1**：本機 TCP NDJSON 通訊、**Token 認證**、**控制租約**、`client_id` **跨重連冪等**、`env_capabilities` 能力偵測（`max_weapons`、`dlc_ids`、`loaded_mods`）。
 - **60Hz 威脅度熱力圖自動走位**，參數可透過 `set_threat_config` 動態調整（如 `prefer_stationary`、`greed`、`kite_radius`、`prefer_perimeter`）。
-- 透過 `brotato-kit deploy-mod` 部署至遊戲內建的 Godot ModLoader `6.0.0`，**無需任何第三方工作坊 Mod**。
+- 透過 `brotato-kit deploy-mod` 部署至遊戲內建的 Godot ModLoader。若 Steam 只掃描已訂閱的工作坊目錄，請參閱[部署說明](docs/DEPENDENCIES.md#steam-工作坊部署)。
 
 ### 2. `brotato-controller` MCP（遊戲控制層）
 
@@ -126,7 +126,7 @@
 
 ### 前置條件
 
-1. 已透過 Steam 安裝原版《土豆兄弟》（`v1.0`–`v1.2.0.4`），且**至少啟動過一次遊戲**（建立 `user://` 目錄）。
+1. 已透過 Steam 安裝原版《土豆兄弟》（`v1.0`–`v1.2.0.8`），且**至少啟動過一次遊戲**（建立 `user://` 目錄）。
 2. 首次安裝需使用具備網路權限的終端機（Codex 沙盒請允許連網）。
 
 ### 步驟
@@ -145,12 +145,12 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 # 3. 安裝依賴並初始化
 uv sync --locked
 uv run brotato-kit setup --check --json   # 檢查尚缺項目（依 steps[].next_action 處理）
-uv run brotato-kit setup --yes            # 逐項套用（含部署 LocalAI-AgentBridge）
+uv run brotato-kit setup --yes            # 預設部署至 mods/，若使用工作坊請先依下方說明部署
 uv run brotato-kit doctor                 # 環境健檢
 uv run brotato-kit launch                 # 啟動遊戲
 ```
 
-> 若需單獨部署橋接器，可執行 `uv run brotato-kit deploy-mod`。
+> **Steam 工作坊**　若遊戲只讀取已訂閱的目錄，請在 `setup --yes` 前執行 `uv run brotato-kit deploy-mod --workshop-item <ID>`。只保留一份橋接器，詳見[部署與還原](docs/DEPENDENCIES.md#steam-工作坊部署)。
 > 遊戲尚未啟動時，`setup --yes` 可能已完成部署並回傳 `ready=false`。啟動遊戲後再執行 `uv run brotato-kit setup --check --json`。Antigravity 使用者請參閱[設定與升級](docs/HARNESS_GUIDE.md#antigravity-設定與升級)。
 
 ### 離線功能與開發驗證
@@ -238,7 +238,7 @@ uv run brotato-kit export-config --harness codex
 | **套件管理** | `uv`（推薦）或 `pip >= 24` | `uv sync --locked` 依 `uv.lock` 安裝已測試的依賴版本 |
 | **Python 依賴** | `mcp>=2.3,<3` | 僅 MCP stdio 伺服器需要；`brotato_kit.runner` 與離線 FTS5 檢索為 100% 純標準庫 |
 | **SQLite FTS5** | 內建於標準 `sqlite3` | `brotato-kit doctor` 自動檢測；不支援時自動退回純 Python BM25 |
-| **遊戲本體** | 原版《土豆兄弟》`v1.0`–`v1.2.0.4`（Steam） | 內建 Godot ModLoader `6.0.0`；僅需以 `brotato-kit deploy-mod` 部署自帶的 `LocalAI-AgentBridge.zip` |
+| **遊戲本體** | 原版《土豆兄弟》`v1.0`–`v1.2.0.8`（Steam） | 內建 Godot ModLoader `6.0.0`；僅需以 `brotato-kit deploy-mod` 部署自帶的 `LocalAI-AgentBridge.zip` |
 
 ---
 
@@ -247,7 +247,7 @@ uv run brotato-kit export-config --harness codex
 1. **不打包任何二進位**：無 Python 虛擬環境、無圖片素材、無外部執行檔、無向量資料庫或模型權重。
 2. **標準庫優先**：Runner、FTS5 檢索、AST 條件求值均使用 Python 標準庫；唯一第三方依賴 `mcp` 僅用於 stdio 伺服器。
 3. **安全邊界明確**：策略與拓展條件經白名單 AST 直譯器評估；寫入操作支援 `dry_run`、`expect_base` 與回滾；macro 預設僅規劃不寫入。
-4. **零第三方 Mod**：只依賴原版遊戲內建 ModLoader 與本套件自帶橋接器。
+4. **獨立橋接器**　不呼叫第三方 Mod 的程式碼。Steam 的載入路徑取決於遊戲版本及訂閱狀態。
 5. **Harness 無關**：同一組 MCP 入口與 `AGENTS.md` 協議，四家 Harness 共用。
 
 ---
@@ -261,7 +261,7 @@ uv run brotato-kit export-config --harness codex
 | 找不到 `uv` 指令 | 依官方指令安裝後**重啟 Harness**（Cursor 需重啟以套用 PATH） |
 | 工具呼叫逾時 | 確認 Harness 工具逾時 ≥ 60 秒；長跑改用 `start_session` |
 | Codex 中 `uv sync` 失敗 | 允許沙盒連網後重試 |
-| 新機器遊戲無法連線 | 確認已啟動過一次遊戲以建立 `user://`，再執行 `uv run brotato-kit deploy-mod` |
+| 遊戲已啟動仍無法連線 | 檢查 `user://logs/modloader.log` 與 `godot.log`，確認載入正確版本的橋接器。參閱[工作坊部署](docs/DEPENDENCIES.md#steam-工作坊部署) |
 | 精簡版 Python 缺 FTS5 | 自動退回純 Python BM25，功能不受影響 |
 | 設定路徑或 Runner 異常 | `uv run brotato-kit config show --resolved`、`uv run brotato-kit doctor --runner-survival` |
 
@@ -270,7 +270,7 @@ uv run brotato-kit export-config --harness codex
 ## 聲明與授權
 
 - 本專案為**非官方**工具，與《土豆兄弟》開發團隊無任何關聯。
-- 僅支援原版 Steam 版 `v1.0`–`v1.2.0.4`；遊戲更新若變更相關 API，可能需等待套件跟進。
+- 僅支援原版 Steam 版 `v1.0`–`v1.2.0.8`；遊戲更新若變更相關 API，可能需等待套件跟進。
 - `LocalAI-AgentBridge` 透過本機 TCP 通訊（含 Token 認證與控制租約），請勿將該埠暴露至外部網路。
 - `src/brotato_kit/_assets/wiki/` 內 595 篇 `.md` 為離線固定純文本語料（不含遊戲圖片素材與第三方工作坊 Mod 文件），整理自社群 Brotato Wiki（<https://brotato.wiki.spellsandguns.com/>），採 **CC BY-SA（姓名標示—相同方式分享）** 授權，原始貢獻者保留著作權。詳見 [`NOTICE.md`](src/brotato_kit/_assets/wiki/NOTICE.md)。
 - 本專案原始碼授權見 [`LICENSE`](LICENSE)。

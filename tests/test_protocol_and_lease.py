@@ -26,7 +26,7 @@ class TestProtocolV1(unittest.TestCase):
         c = AgentBridgeClient(user_dir=self.user_dir)
         info = c.connect()
         self.assertEqual(info["protocol"], 1)
-        self.assertEqual(info["mod_version"], "0.5.5")
+        self.assertEqual(info["mod_version"], "0.5.6")
         st = c.read("get_state")
         self.assertEqual(st["phase"], "shop")
         c.close()

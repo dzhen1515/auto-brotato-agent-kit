@@ -27,7 +27,7 @@ class FakeGameServer:
         port: int = 0,
         token: Optional[str] = None,
         protocol_version: int = 1,
-        mod_version: str = "0.5.5",
+        mod_version: str = "0.5.6",
         game_version: str = "1.2.0.4",
         user_dir: Optional[Path] = None,
     ) -> None:

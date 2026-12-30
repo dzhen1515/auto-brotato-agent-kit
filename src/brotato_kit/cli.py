@@ -44,6 +44,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     p_dep.add_argument("--port", type=int)
     p_undep = sub.add_parser("undeploy-mod", help="Remove deployed LocalAI-AgentBridge.zip")
     p_undep.add_argument("--restore-backup", action="store_true")
+    for command in (p_dep, p_undep):
+        command.add_argument("--workshop-item", help="Existing Steam Workshop item ID in the game's library")
 
     # launch
     sub.add_parser("launch", help="Launch Brotato via Steam URI (steam://rungameid/1942280)")
@@ -87,12 +89,14 @@ def main(argv: Optional[List[str]] = None) -> int:
             return 0 if res["ok"] else 1
 
         if args.cmd == "deploy-mod":
-            res = deploy_mod(game_dir=cfg.game_dir, steam_dir=cfg.steam_dir, user_dir=cfg.user_dir, mute_game=args.mute_game, port=cfg.port)
+            res = deploy_mod(game_dir=cfg.game_dir, steam_dir=cfg.steam_dir, user_dir=cfg.user_dir,
+                             mute_game=args.mute_game, port=cfg.port, workshop_item=args.workshop_item)
             print(json.dumps(res, ensure_ascii=False, indent=2))
             return 0
 
         if args.cmd == "undeploy-mod":
-            res = undeploy_mod(game_dir=cfg.game_dir, steam_dir=cfg.steam_dir, restore_backup=args.restore_backup)
+            res = undeploy_mod(game_dir=cfg.game_dir, steam_dir=cfg.steam_dir,
+                               restore_backup=args.restore_backup, workshop_item=args.workshop_item)
             print(json.dumps(res, ensure_ascii=False, indent=2))
             return 0
 

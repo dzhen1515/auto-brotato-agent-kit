@@ -33,7 +33,7 @@ func _ready() -> void:
 
 	var bridge_path := mod_dir_path.plus_file("agent_bridge.gd")
 	var bridge_script = load(bridge_path)
-	if bridge_script == null:
+	if bridge_script == null or not bridge_script.can_instance():
 		ModLoaderLog.error("Failed to load agent_bridge.gd: " + bridge_path, LOG_NAME)
 		return
 
@@ -42,4 +42,4 @@ func _ready() -> void:
 	bridge.name = "AgentBridge"
 	bridge.pause_mode = Node.PAUSE_MODE_PROCESS
 	root.call_deferred("add_child", bridge)
-	ModLoaderLog.info("AgentBridge v0.5.5 scheduled on root.", LOG_NAME)
+	ModLoaderLog.info("AgentBridge v0.5.6 scheduled on root.", LOG_NAME)

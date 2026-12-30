@@ -154,8 +154,8 @@ def detect_workshop_dir(
     if brotato_dir:
         # <lib>/steamapps/common/Brotato -> <lib>/steamapps/workshop/content/1942280
         cand = brotato_dir.parent.parent / "workshop" / "content" / BROTATO_APP_ID
-        if cand.exists():
-            return cand
+        # Never select a workshop from an unrelated Steam library when the game is known.
+        return cand if cand.is_dir() else None
     roots = steam_roots if steam_roots is not None else detect_steam_roots()
     for lib in detect_steam_libraries(roots):
         cand = lib / "steamapps" / "workshop" / "content" / BROTATO_APP_ID

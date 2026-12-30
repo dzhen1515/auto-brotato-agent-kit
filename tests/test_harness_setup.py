@@ -32,11 +32,12 @@ class TestHarnessSetup(unittest.TestCase):
 
     def test_antigravity_setup_check_apply_and_repeat(self):
         with TemporaryDirectory() as td, patch("brotato_kit.doctor.is_brotato_running", return_value=True), \
-                patch("brotato_kit.doctor.AgentBridgeClient"), patch("brotato_kit.doctor.LiteRAGEngine"), \
+                patch("brotato_kit.doctor.AgentBridgeClient") as client, patch("brotato_kit.doctor.LiteRAGEngine"), \
                 patch("brotato_kit.doctor.detect_steam_roots", return_value=[]):
             root = Path(td).resolve()
             cfg = KitConfig(project_root=root / "kit 跨平台", game_dir=root / "game", user_dir=root)
-            build_and_validate_mod_zip(cfg.game_dir / "mods" / "LocalAI-AgentBridge.zip")
+            deployed = build_and_validate_mod_zip(cfg.game_dir / "mods" / "LocalAI-AgentBridge.zip")
+            client.return_value.connect.return_value = {"mod_version": deployed["mod_version"], "protocol": 1}
             target = root / ".gemini/config/mcp_config.json"
             backup = target.with_suffix(".json.bak")
             target.parent.mkdir(parents=True)
@@ -71,6 +72,24 @@ class TestHarnessSetup(unittest.TestCase):
             self.assertEqual(setup(True), (True, "ok", None))
             self.assertEqual(target.read_bytes(), after)
             self.assertEqual(backup.read_bytes(), before)
+            client.return_value.connect.return_value = {"mod_version": "0.5.5", "protocol": 1}
+            self.assertFalse(setup()[0], "An older running bridge must not pass readiness")
+
+    def test_setup_does_not_create_a_second_zip_for_a_workshop_install(self):
+        with TemporaryDirectory() as td, patch("brotato_kit.doctor.is_brotato_running", return_value=False), \
+                patch("brotato_kit.doctor.AgentBridgeClient"), patch("brotato_kit.doctor.LiteRAGEngine"):
+            root = Path(td) / "steamapps"
+            game = root / "common/Brotato"
+            item = root / "workshop/content/1942280/12345"
+            game.mkdir(parents=True)
+            item.mkdir(parents=True)
+            bridge = item / "LocalAI-AgentBridge.zip"
+            bridge.write_bytes(b"old")
+            res = run_setup(KitConfig(game_dir=game, user_dir=root), check_only=False, yes=True)
+            mod = next(s for s in res["steps"] if s["id"] == "mod_deployed")
+            self.assertIn("--workshop-item 12345", mod["next_action"])
+            self.assertEqual(bridge.read_bytes(), b"old")
+            self.assertFalse((game / "mods").exists())
 
     def test_invalid_config_does_not_replace_a_good_backup(self):
         with TemporaryDirectory() as td:
