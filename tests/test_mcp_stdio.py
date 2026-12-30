@@ -68,7 +68,7 @@ class TestMCPStdioAndParity(unittest.TestCase):
                             ping_res = await session.call_tool("ping_game", {})
                             self.assertFalse(ping_res.is_error)
                             ping_data = json.loads(ping_res.content[0].text)
-                            self.assertEqual(ping_data["mod_version"], "0.5.6")
+                            self.assertEqual(ping_data["mod_version"], "0.5.7")
 
                             # Invalid action returns is_error=True with structured code/message/hint
                             bad_res = await session.call_tool("shop_action", {"action": "invalid_op"})

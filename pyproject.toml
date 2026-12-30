@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "brotato-agent-kit"
-version = "0.5.6"
+version = "0.5.7"
 description = "Portable, harness-agnostic Brotato autonomous agent, MCP servers (controller + offline SQLite FTS5 wiki search), and Godot ModLoader bridge"
 readme = "README.md"
 requires-python = ">=3.11"

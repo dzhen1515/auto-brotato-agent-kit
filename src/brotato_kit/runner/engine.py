@@ -7,6 +7,7 @@ import logging
 import os
 import random
 import time
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
@@ -27,6 +28,13 @@ logger = logging.getLogger("brotato_kit.runner")
 WATCHDOG_STUCK_SEC = 20.0
 WATCHDOG_MAX_RETRIES = 3
 
+# Older profiles use shorthand for a few compound names. Only expand on
+# the profile side, never by substring matching a shop offer.
+PROFILE_WEAPON_ALIASES = {
+    "shotgun": "double_barrel_shotgun", "laser": "laser_gun", "sniper": "sniper_gun",
+    "dagger": "thief_dagger", "axe": "ghost_axe",
+}
+
 
 def get_wave_band(wave: int, bands: Dict[str, Any]) -> Tuple[str, Dict[str, Any]]:
     for k, v in bands.items():
@@ -39,6 +47,24 @@ def get_wave_band(wave: int, bands: Dict[str, Any]) -> Tuple[str, Dict[str, Any]
         except Exception:
             continue
     return "", {}
+
+
+def weapon_family(name: str) -> str:
+    """Keep compound names intact. IDs use a one-based tier suffix."""
+    raw = name.lower().removeprefix("weapon_")
+    stem, _, tier = raw.rpartition("_")
+    return stem if stem and tier.isdecimal() else raw
+
+
+def weapon_capacity(player: dict, capabilities: dict, char_id: str) -> int:
+    limit = player.get("max_weapons")
+    if isinstance(limit, int) and not isinstance(limit, bool) and limit >= 0:
+        return limit
+    # Old bridges only advertise the global default at the main menu.
+    default = int(capabilities.get("max_weapons", 6))
+    if default == 6:
+        return {"character_multitasker": 12, "character_one_arm": 1}.get(char_id, default)
+    return default
 
 
 class DecisionEngine:
@@ -62,6 +88,7 @@ class DecisionEngine:
         self.clock = clock or time.monotonic
         self.runner_hooks: List[Any] = []  # opt-in code plugins (see plugins.py); empty => deterministic core
         self._reroll_counts: Dict[int, int] = {}
+        self._upgrade_rerolled: set[int] = set()
 
     def get_profile(self, char_id: str) -> Dict[str, Any]:
         return self.profiles.get(
@@ -87,9 +114,10 @@ class DecisionEngine:
         return pol
 
     def compute_combat_policy(
-        self, char_id: str, wave: int, stats: Dict[str, Any], *, player: Optional[Dict[str, Any]] = None
+        self, char_id: str, wave: int, stats: Dict[str, Any], *, player: Optional[Dict[str, Any]] = None,
+        strategy: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
-        strat, _ = self.resolve_strategy(char_id)
+        strat = strategy if strategy is not None else self.resolve_strategy(char_id)[0]
         if strat and isinstance(strat.get("combat_policy_by_wave"), dict):
             cp_map = strat["combat_policy_by_wave"]
             _, band = get_wave_band(wave, cp_map)
@@ -172,9 +200,10 @@ class DecisionEngine:
         *,
         items: Optional[Dict[str, int]] = None,
         tags: Optional[Dict[str, int]] = None,
+        strategy: Optional[Dict[str, Any]] = None,
     ) -> int:
         iid = item_id.lower()
-        strat, _ = self.resolve_strategy(char_id)
+        strat = strategy if strategy is not None else self.resolve_strategy(char_id)[0]
         if strat and isinstance(strat.get("item_priority_by_wave"), dict):
             imap = strat["item_priority_by_wave"]
             if iid in {x.lower() for x in imap.get("global_ban", [])}:
@@ -266,9 +295,20 @@ class DecisionEngine:
             if score > best_score:
                 best_score = score
                 best_idx = int(opt.get("index", idx))
+        # A fully off-build panel (e.g. ranged stats for a Knight) is worth
+        # one cheap refresh. All levels after a wave share the game's price.
+        panel = state.get("upgrades")
+        price = panel.get("reroll_price") if isinstance(panel, dict) else None
+        ceiling = band.get("off_build_reroll_max_cost")
+        if (best_score < 2.0 and order and wave not in self._upgrade_rerolled
+                and type(price) is int and type(ceiling) is int and 0 <= price <= ceiling
+                and player.get("gold", 0) >= price * 3):
+            self._upgrade_rerolled.add(wave)
+            return {"action": "reroll"}
         return {"action": "choose", "index": best_idx}
 
-    def decide_shop(self, state: Dict[str, Any], char_id: str, wave: int) -> List[Dict[str, Any]]:
+    def decide_shop(self, state: Dict[str, Any], char_id: str, wave: int, *,
+                    strategy: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
         """Decide shop actions (buy high-priority items / matching weapons, then next_wave)."""
         player = player_snapshot(state)
         gold = int(player.get("gold", 0))
@@ -278,47 +318,75 @@ class DecisionEngine:
         shop = state.get("shop") or {}
         slots = shop.get("slots") or []
         profile = self.get_profile(char_id)
-        shop_wpns = [w.lower() for w in profile.get("shop_weapons", [])]
-        max_weapons = int(self.capabilities.get("max_weapons", 6))
+        families = {weapon_family(w) for w in profile.get("shop_weapons", [])}
+        families.update(PROFILE_WEAPON_ALIASES[k] for k in PROFILE_WEAPON_ALIASES.keys() & families)
+        max_weapons = weapon_capacity(player, self.capabilities, char_id)
+        strat = strategy if strategy is not None else self.resolve_strategy(char_id)[0]
+        economy = strat.get("economy_rule") or {}
+        budgets = economy.get("shop_budget_by_wave") if isinstance(economy, dict) else None
+        _, budget = get_wave_band(wave, budgets or {})
+        inventory = Counter(str(w.get("id", "") if isinstance(w, dict) else w).lower() for w in weapons)
         behaviors = self.ext_mgr.load_active_behaviors()
 
         actions: List[Dict[str, Any]] = []
         weapon_space = max_weapons - len(weapons)
-        scored_slots: List[Tuple[int, int, int, bool]] = []
+        scored_slots: List[Tuple[int, int, int, str]] = []
         for idx, sl in enumerate(slots):
             if sl.get("bought") or sl.get("empty") or sl.get("can_buy") is False or sl.get("can_afford") is False:
                 continue
-            price = int(sl.get("price", 99999))
+            if sl.get("price") is None:
+                continue
+            price = int(sl["price"])
             iid = str(sl.get("item_id") or sl.get("id") or "").lower()
-            if not iid or price > gold:
+            if not iid or price < 0 or price > gold:
                 continue
             slot = int(sl.get("slot", idx))
             if sl.get("type") == "weapon" or iid.startswith("weapon_"):
-                if weapon_space > 0 and any(kw in iid for kw in shop_wpns):
-                    scored_slots.append((3, -price, slot, True))
+                if weapon_family(iid) not in families:
+                    continue
+                # A full inventory can still accept a matching tier. Reserve each
+                # original copy at most once. Never infer a merge from a name alone.
+                if weapon_space < 0 or (weapon_space == 0 and (
+                    not inventory[iid] or sl.get("can_buy") is not True
+                    or iid.rpartition("_")[2] not in {"1", "2", "3"}
+                    or sl.get("can_combine") is False
+                )):
+                    continue
+                priority = 5 if weapon_space > 0 and budget.get("weapons_first") else 3
+                scored_slots.append((priority, -price, slot, iid))
             else:
-                tier = self.item_priority_tier(iid, char_id, wave, stats, items=items_map)
+                tier = self.item_priority_tier(iid, char_id, wave, stats, items=items_map, strategy=strat)
                 for beh in behaviors:
                     for rule in (beh.get("hooks") or {}).get("shop_item_bonus", []):
                         if iid in {x.lower() for x in rule.get("item_ids", [])} and eval_condition(
                             str(rule.get("when", "always")), wave=wave, stats=stats, items=items_map, extra_vars=condition_vars(player)
                         ):
                             tier += int(rule.get("bonus_tier", 0))
-                if tier >= 2:
-                    scored_slots.append((tier, -price, slot, False))
+                if tier >= (budget.get("min_item_tier", 2) if weapon_space > 0 else 2):
+                    scored_slots.append((tier, -price, slot, ""))
 
         scored_slots.sort(reverse=True)
-        for _, neg_price, slot_idx, is_weapon in scored_slots:
+        for _, neg_price, slot_idx, weapon in scored_slots:
             price = -neg_price
-            if gold >= price and (not is_weapon or weapon_space > 0):
+            merge = bool(weapon) and len(weapons) == max_weapons and inventory[weapon] > 0
+            if gold >= price and (not weapon or weapon_space > 0 or merge):
                 actions.append({"action": "buy", "slot": slot_idx})
                 gold -= price
-                if is_weapon:
+                if merge:
+                    inventory[weapon] -= 1
+                elif weapon:
                     weapon_space -= 1
 
         bought = {a["slot"] for a in actions}
         actions.extend(self._shop_lock_actions(slots, behaviors, wave, stats, player, bought, gold))
         reroll = self._shop_reroll_action(shop, behaviors, wave, stats, player, gold)
+        if budget and not reroll and not any((b.get("hooks") or {}).get("shop_reroll_rule") for b in behaviors):
+            cost = reroll_price(shop)
+            used = self._reroll_counts.get(wave, 0)
+            if (cost is not None and 0 <= cost <= budget.get("max_cost", 0)
+                    and used < budget.get("max_rerolls", 0) and gold - cost >= budget.get("reserve", 0)):
+                self._reroll_counts[wave] = used + 1
+                reroll = {"action": "reroll"}
         actions.append(reroll or {"action": "next_wave"})
         if self.runner_hooks:
             actions = apply_shop_hooks(self.runner_hooks, state, actions, {"char_id": char_id, "wave": wave})
@@ -394,6 +462,8 @@ class AutonomousRunner:
         self._stuck_phase = ""
         self._stuck_since = time.monotonic()
         self._watchdog_strikes = 0
+        self._reward_sent = None
+        self._reward_recheck = 0.0
 
     def _update_job_state(self, **updates: Any) -> None:
         p = self.jobs.job_path(self.job_id)
@@ -430,6 +500,62 @@ class AutonomousRunner:
     def _should_stop(self) -> bool:
         return self.jobs.stop_file(self.job_id).exists()
 
+    def _submit_reward(self, state: dict, action: dict) -> None:
+        # Godot may export the previous cards while the next reward animates in.
+        # Always decide from a fresh snapshot, never retry an index blindly.
+        signature = (state.get("phase"), state.get("upgrades"), state.get("item_box"),
+                     (state.get("player") or {}).get("wave"))
+        if signature == self._reward_sent and time.monotonic() < self._reward_recheck:
+            time.sleep(0.1)
+            return
+        try:
+            self.client.write("decide_wave_reward", action)
+        except KitError as exc:
+            if exc.code != E_INVALID_STATE or exc.message not in {
+                "upgrade_button_unavailable", "item_box_take_button_unavailable",
+                "item_box_recycle_button_unavailable", "not_in_upgrade", "not_in_item_box",
+                "upgrade_reroll_unavailable",
+            }:
+                raise
+            # A disabled button emits no signal. The phase watchdog bounds this wait.
+            time.sleep(0.15)
+            return
+        self._reward_sent = signature
+        self._reward_recheck = time.monotonic() + 0.8
+        time.sleep(0.2)
+
+    def _execute_shop(self, state: dict, actions: List[dict]) -> None:
+        """A button signal acknowledges dispatch. Observe purchases before spending again."""
+        current = state
+        for action in actions:
+            shop = current.get("shop") or {}
+            if action.get("action") != "buy" or "gold" not in shop:
+                self.client.write("shop_action", action)
+                continue
+            slot = action["slot"]
+            offer = next((s for s in shop.get("slots", []) if s.get("slot") == slot), None)
+            original = next((s for s in state["shop"]["slots"] if s.get("slot") == slot), None)
+            if not offer or not original or offer.get("empty") or offer.get("id") != original.get("id"):
+                continue
+            if offer.get("can_buy") is False or offer.get("can_afford") is False:
+                continue
+            before = player_snapshot(current)
+            self.client.write("shop_action", action)
+            # Consecutive button presses during the shop animation can be ignored.
+            # Do not replay a write on an ambiguous acknowledgement.
+            time.sleep(0.18)
+            for _ in range(8):
+                observed = self.client.read("get_state")
+                after = player_snapshot(observed)
+                if observed.get("phase") != "shop" or before.get("wave") != after.get("wave"):
+                    raise KitError(E_INVALID_STATE, "Shop changed while confirming a purchase")
+                if any(before.get(k) != after.get(k) for k in ("gold", "weapons", "items")):
+                    current = observed
+                    break
+                time.sleep(0.08)
+            else:
+                raise KitError(E_INVALID_STATE, f"Purchase not confirmed in slot {slot}", "Check inventory before resuming")
+
     def _watchdog_default_action(self, phase: str) -> None:
         """Execute phase-appropriate default action when stuck > 20s (P0-5)."""
         if phase == "shop":
@@ -460,9 +586,10 @@ class AutonomousRunner:
             weapon_id = str(self.params.get("weapon_id", ""))
             danger = int(self.params.get("danger", 5))
             zone_id = str(self.params.get("zone_id", "zone_1"))
-            _, strat_ver = engine.resolve_strategy(char_id)
+            active_strategy, strat_ver = engine.resolve_strategy(char_id)
             waves_completed = 0
-            outcome: Dict[str, Any] = {}
+            completed = set()
+            outcome: Dict[str, Any] = {"run_won": None}
 
             while not self._should_stop() and waves_completed < max_waves:
                 try:
@@ -507,37 +634,52 @@ class AutonomousRunner:
                         {"action": "start", "character_id": char_id, "weapon_id": weapon_id, "danger": danger, "zone_id": zone_id},
                     )
                 elif phase == "shop":
+                    if wave in completed:
+                        time.sleep(0.1)
+                        continue
                     shop = st.get("shop") or {}
                     engine.free_reroll = reroll_price(shop) == 0
-                    engine.profiles = engine.store.load_profiles()
+                    engine.capabilities = {**caps, "max_weapons": weapon_capacity(player, caps, char_id)}
                     # Hot-reload strategy safely between waves (keep previous on error)
                     try:
-                        _, strat_ver = engine.resolve_strategy(char_id)
+                        profiles = engine.store.load_profiles()
+                        active_strategy, strat_ver = engine.resolve_strategy(char_id)
+                        engine.profiles = profiles
                     except Exception as exc:
                         logger.warning("Strategy reload failed; keeping version %s: %s", strat_ver, exc)
-                    pol = engine.compute_combat_policy(char_id, wave + 1, stats, player=player)
+                    pol = engine.compute_combat_policy(char_id, wave + 1, stats, player=player, strategy=active_strategy)
                     self.client.write("set_threat_config", pol)
-                    shop_acts = engine.decide_shop(st, char_id, wave)
-                    for act in shop_acts:
-                        self.client.write("shop_action", act)
+                    shop_acts = engine.decide_shop(st, char_id, wave, strategy=active_strategy)
+                    self._execute_shop(st, shop_acts)
                     if shop_acts and shop_acts[-1].get("action") == "reroll":
                         continue  # stay in shop; re-read state and decide again (bounded by max_rerolls)
-                    waves_completed += 1
+                    if shop_acts and shop_acts[-1].get("action") == "next_wave":
+                        completed.add(wave)
+                        waves_completed = len(completed)
                     # Per-wave checkpoint (telemetry + progress)
                     if st.get("progress"):
                         self.progress_store.sync(st["progress"], [f"- Job `{self.job_id}` reached W{wave} ({char_id})"])
                 elif phase == "item_box":
+                    if (st.get("item_box") or {}).get("empty"):
+                        time.sleep(0.15)
+                        continue
                     dec = engine.decide_item_box(st, char_id, wave)
-                    self.client.write("decide_wave_reward", dec)
+                    self._submit_reward(st, dec)
                 elif phase == "upgrade":
                     if not upgrade_options(st):
                         time.sleep(0.15)
                         continue
                     dec = engine.decide_upgrade(st, char_id, wave)
-                    self.client.write("decide_wave_reward", dec)
+                    self._submit_reward(st, dec)
                 elif phase in ("game_over", "run_end"):
                     result = st.get("run_result") or {}
-                    outcome = {"run_won": result.get("run_won"), "wave_reached": result.get("wave_reached", wave)}
+                    retry = bool(result.get("is_retry_wave_screen"))
+                    reached = result.get("wave_reached", wave)
+                    outcome = {"run_won": False if retry else result.get("run_won"),
+                               "wave_reached": reached, "is_retry_wave_screen": retry}
+                    if outcome["run_won"] is True and reached:
+                        completed.add(reached)
+                        waves_completed = len(completed)
                     if outcome["run_won"] is False:
                         report = death_report(st, char_id)
                         diag = engine.diagnose_death(report)
@@ -547,6 +689,8 @@ class AutonomousRunner:
                             report = apply_death_hooks(engine.runner_hooks, report, {"job_id": self.job_id})
                         self.telemetry.record_death(report)
                     break
+                elif phase == "combat":
+                    time.sleep(0.2)
                 else:
                     time.sleep(0.4)
 

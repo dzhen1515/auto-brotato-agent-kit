@@ -1,7 +1,7 @@
 extends "res://entities/units/movement_behaviors/player_movement_behavior.gd"
 
 # ============================================================
-# LocalAI-AgentBridge v0.5.0
+# LocalAI-AgentBridge
 # 威胁分层 + 2D 空间威胁度热力场 (16x12 Influence Map, 20Hz) + 60Hz 微观反射闪避
 # ============================================================
 
@@ -10,10 +10,11 @@ const GRID_H := 12
 const GRID_SIZE := 192
 
 var _smooth_dir := Vector2.ZERO
-var _orbit_sign := 1.0
-var _last_orbit_flip_ms := 0
+var _prev_player := Vector2.ZERO
+var _player_speed := 430.0
+var _projectile_positions := {}
+var _projectile_velocity := {}
 var _last_telemetry_ms := 0
-var _last_frame_ms := 0
 var _last_grid_ms := 0
 var _enemy_prev_pos := {}
 var _enemy_vel_cache := {}
@@ -85,6 +86,10 @@ func _refresh_refs() -> void:
 		_smooth_dir = Vector2.ZERO
 		_enemy_prev_pos.clear()
 		_enemy_vel_cache.clear()
+		_projectile_positions.clear()
+		_projectile_velocity.clear()
+		_player_speed = 430.0
+		_prev_player = Vector2.ZERO
 		_last_grid_ms = 0
 		_nav_mode = "safe"
 
@@ -222,7 +227,7 @@ func _rebuild_threat_grid_and_nav(pos: Vector2, hp_ratio: float, policy: Diction
 		if not is_instance_valid(p):
 			continue
 		var ppos: Vector2 = p.global_position
-		var pvel: Vector2 = p.get("velocity") if p.get("velocity") is Vector2 else Vector2.ZERO
+		var pvel: Vector2 = _projectile_velocity.get(p.get_instance_id(), Vector2.ZERO)
 		_stamp_threat(ppos, 26.0, 1.65, true, false)
 		if pvel.length_squared() > 16.0:
 			_stamp_threat(ppos + pvel * 0.18, 32.0, 1.75, true, false)
@@ -397,6 +402,36 @@ func _rebuild_threat_grid_and_nav(pos: Vector2, hp_ratio: float, policy: Diction
 	_nav_mode = "safe"
 
 
+# Some builds expose a unit direction or no projectile velocity at all.
+func _track_projectiles(nodes: Array, dt: float) -> void:
+	var positions := {}
+	var velocities := {}
+	for projectile in nodes:
+		if not is_instance_valid(projectile):
+			continue
+		var id: int = projectile.get_instance_id()
+		var pos: Vector2 = projectile.global_position
+		positions[id] = pos
+		if _projectile_positions.has(id):
+			velocities[id] = (pos - _projectile_positions[id]) / dt
+		else:
+			var initial = projectile.get("velocity")
+			velocities[id] = initial if initial is Vector2 else Vector2.ZERO
+	_projectile_positions = positions
+	_projectile_velocity = velocities
+
+
+# Predict closest separation over the entire relative-motion segment.
+# Start slightly ahead so moving away from an existing overlap scores better.
+func _collision_cost(offset: Vector2, velocity: Vector2, radius: float, horizon: float) -> float:
+	var t: float = clamp(-offset.dot(velocity) / max(1.0, velocity.length_squared()), 0.035, horizon)
+	var separation: float = (offset + velocity * t).length()
+	if separation >= radius:
+		return 0.0
+	var overlap: float = 1.0 - separation / radius
+	return (0.25 + overlap) * overlap * (1.5 - t / horizon)
+
+
 func get_movement() -> Vector2:
 	# 1. 优先响应人类手动操作（随时按 WASD / 手柄瞬间接管）
 	var manual_dir: Vector2 = .get_movement()
@@ -413,11 +448,8 @@ func get_movement() -> Vector2:
 		return Vector2.ZERO
 
 	var now_ms := OS.get_ticks_msec()
-	var frame_dt: float = clamp(float(now_ms - _last_frame_ms) / 1000.0, 0.008, 0.05) if _last_frame_ms > 0 else 0.016
-	_last_frame_ms = now_ms
-	if now_ms - _last_orbit_flip_ms > 4500:
-		_last_orbit_flip_ms = now_ms
-		_orbit_sign = -_orbit_sign
+	# Speeds use simulated physics seconds even when rendering is throttled.
+	var frame_dt: float = max(0.001, get_physics_process_delta_time())
 
 	var policy: Dictionary = _bridge.combat_policy
 	var small_mob_ignore: float = clamp(float(policy.get("small_mob_ignore", 0.70)), 0.0, 1.0)
@@ -425,6 +457,11 @@ func get_movement() -> Vector2:
 	var prefer_perimeter: bool = bool(policy.get("prefer_perimeter", false))
 
 	var pos: Vector2 = player.global_position
+	if _prev_player != Vector2.ZERO:
+		var observed: float = pos.distance_to(_prev_player) / frame_dt
+		if observed > 90.0 and observed < 1100.0:
+			_player_speed = lerp(_player_speed, observed, 0.22)
+	_prev_player = pos
 	var hp_info := _get_hp_info(player)
 	var hp_ratio: float = hp_info["ratio"]
 
@@ -452,6 +489,7 @@ func get_movement() -> Vector2:
 	_enemy_vel_cache = next_vel
 
 	var proj_nodes := _get_enemy_projectiles()
+	_track_projectiles(proj_nodes, frame_dt)
 
 	# 3. 每 50ms (20Hz) 重建 2D 空间威胁度热力场并完成宏观安全区/安全材料决策
 	if now_ms - _last_grid_ms >= 50 or _last_grid_ms == 0:
@@ -470,25 +508,24 @@ func get_movement() -> Vector2:
 			"cur_threat_total": stepify(_cur_cell_total, 0.1),
 			"cur_threat_major": stepify(_cur_cell_major, 0.1),
 			"nav_mode": _nav_mode,
+			"estimated_speed": int(_player_speed),
 			"last_update_ms": now_ms
 		}
 
-	# 5. 60Hz 微观反射闪避层：
-	#    面对弹幕雨（如 Colossus 50发环形弹幕）或贴身大怪时，启用「12 方向间隙射线寻路 (Gap-Finder)」
-	#    彻底消除多颗反向弹幕向量相加相互抵消导致原地发呆吃满弹幕的致命缺陷！
+	# Reject trajectories crossing a projectile, a charging enemy or a wall.
 	var arena_center: Vector2 = (_grid_zone_min + _grid_zone_max) * 0.5
 	var near_projs := []
 	var near_majors := []
-	var near_pacifist_mobs := []
+	var near_mobs := []
 	var near_small_force := Vector2.ZERO
 
 	for p in proj_nodes:
 		if not is_instance_valid(p):
 			continue
 		var ppos: Vector2 = p.global_position
-		var pvel: Vector2 = p.get("velocity") if p.get("velocity") is Vector2 else Vector2.ZERO
-		if pos.distance_squared_to(ppos) < 340.0 * 340.0 or pos.distance_squared_to(ppos + pvel * 0.24) < 280.0 * 280.0:
-			near_projs.append([ppos, pvel])
+		var pvel: Vector2 = _projectile_velocity.get(p.get_instance_id(), Vector2.ZERO)
+		if pos.distance_to(ppos) <= (_player_speed + pvel.length()) * 0.34 + 65.0:
+			near_projs.append([ppos - pos, pvel])
 
 	for e in enemies_arr:
 		if not is_instance_valid(e):
@@ -510,125 +547,58 @@ func get_movement() -> Vector2:
 		var e_spd: float = e_vel.length()
 
 		if is_boss_or_elite or kb_res >= 0.70 or e_spd > 210.0:
-			var trig: float = 270.0 if (is_boss_or_elite or e_spd > 210.0) else 205.0
-			if dist_sq < trig * trig:
-				near_majors.append([epos, e_vel, 1.35 if is_boss_or_elite else 1.0])
-		elif prefer_perimeter:
-			# 和平主义者无法杀怪：200px 内的所有小怪均为实体障碍，纳入 12 方向间隙寻路防撞怪群！
-			if dist_sq < 200.0 * 200.0:
-				near_pacifist_mobs.append([epos, e_vel])
-		elif near_projs.empty():
-			var col_r: float = 68.0 if small_mob_ignore < 0.5 else 52.0
-			if dist_sq < col_r * col_r:
-				var dist: float = max(14.0, sqrt(dist_sq))
-				var t: float = (col_r - dist) / col_r
-				near_small_force += (diff / dist) * (1.8 * (1.0 - small_mob_ignore * 0.65) * t * t)
+			near_majors.append([epos - pos, e_vel, 140.0 if is_boss_or_elite else 100.0])
+		elif dist_sq < 200.0 * 200.0:
+			near_mobs.append([epos - pos, e_vel])
+			if dist_sq < 65.0 * 65.0:
+				near_small_force += diff.normalized() * (1.0 - small_mob_ignore)
 
-	var micro_urgent: bool = (not near_projs.empty()) or (not near_majors.empty()) or (prefer_perimeter and not near_pacifist_mobs.empty())
+	var micro_urgent: bool = not near_projs.empty() or not near_majors.empty() or (prefer_perimeter and not near_mobs.empty())
 
 	# 站桩保持（仅当无任何近身弹幕/大怪且当前热力格安全时）
 	if prefer_stationary and _nav_mode == "hold" and not micro_urgent:
 		_smooth_dir = Vector2.ZERO
 		return Vector2.ZERO
 
-	# 5A. 弹幕雨 / 近身大怪激活「12 方向安全间隙寻路 (Gap-Finder)」
 	if micro_urgent:
-		var nav_dir := Vector2.ZERO
-		var to_nav_g: Vector2 = _nav_target - pos
-		if to_nav_g.length_squared() > 324.0 and _nav_mode != "hold":
-			nav_dir = to_nav_g.normalized()
+		var nav_dir: Vector2 = (_nav_target - pos).normalized()
 		var best_dir := Vector2.ZERO
-		var best_score := -999999.0
-		var step1 := 55.0
-		var step2 := 115.0
-
-		for k in range(12):
-			var ang: float = float(k) * 0.52359878 # 30 deg
-			var dvec := Vector2(cos(ang), sin(ang))
-			var c1: Vector2 = pos + dvec * step1
-			var c2: Vector2 = pos + dvec * step2
-
-			# 边界安全分（严禁钻进地图墙外或死角）
-			var wall_pen := 0.0
-			var m_x: float = min(c2.x - _grid_zone_min.x, _grid_zone_max.x - c2.x)
-			var m_y: float = min(c2.y - _grid_zone_min.y, _grid_zone_max.y - c2.y)
-			if m_x < 75.0:
-				wall_pen += (75.0 - m_x) * 4.5
-			if m_y < 75.0:
-				wall_pen += (75.0 - m_y) * 4.5
-
-			# 计算该方向对所有近身弹幕的最小安全净空（测试 t=0.08s, 0.20s, 0.32s）
-			var min_proj_clr := 999.0
-			var proj_danger := 0.0
+		var best_score := -1.0e9
+		var toward_center: Vector2 = (arena_center - pos).normalized()
+		var crowded: bool = near_projs.size() >= 4 or near_majors.size() >= 2
+		var orbit := Vector2(toward_center.y, -toward_center.x)
+		if orbit.dot(_smooth_dir) < 0.0:
+			orbit = -orbit
+		var keep_distance: float = clamp(float(policy.get("kite_radius", 260.0)), 120.0, 420.0)
+		for k in range(16):
+			var direction := Vector2.RIGHT.rotated(float(k) * TAU / 16.0)
+			var motion: Vector2 = direction * _player_speed
+			var end_pos: Vector2 = pos + motion * 0.34
+			var margin: float = min(min(end_pos.x - _grid_zone_min.x, _grid_zone_max.x - end_pos.x), min(end_pos.y - _grid_zone_min.y, _grid_zone_max.y - end_pos.y))
+			var score: float = -max(0.0, 100.0 - margin) * 0.75 - max(0.0, 28.0 - margin) * 2.2
 			for pr in near_projs:
-				var pp: Vector2 = pr[0]
-				var pv: Vector2 = pr[1]
-				var p1: Vector2 = pp + pv * 0.12
-				var p2: Vector2 = pp + pv * 0.26
-				var clr: float = min(c1.distance_to(p1), c2.distance_to(p2))
-				var clr0: float = c1.distance_to(pp)
-				if clr0 < clr:
-					clr = clr0
-				if clr < min_proj_clr:
-					min_proj_clr = clr
-				if clr < 95.0:
-					var pen: float = (95.0 - clr) / 95.0
-					proj_danger += 180.0 * pen * pen
-
-			# 计算该方向对近身 T0/T1 大怪的最小安全净空
-			var min_maj_clr := 999.0
-			var maj_danger := 0.0
+				score -= 580.0 * _collision_cost(pr[0], pr[1] - motion, 60.0, 0.34)
 			for mj in near_majors:
-				var ep: Vector2 = mj[0]
-				var ev: Vector2 = mj[1]
-				var mult: float = mj[2]
-				var e1: Vector2 = ep + ev * 0.14
-				var e2: Vector2 = ep + ev * 0.30
-				var clr: float = min(c1.distance_to(e1), c2.distance_to(e2))
-				if clr < min_maj_clr:
-					min_maj_clr = clr
-				if clr < 165.0:
-					var pen: float = (165.0 - clr) / 165.0
-					maj_danger += 110.0 * mult * pen * pen
-
-			# 和平主义者专属：计算该方向对 200px 内小怪群的真实防撞净空（绝不穿怪墙！）
-			var mob_danger := 0.0
-			var min_mob_clr := 999.0
-			if prefer_perimeter and not near_pacifist_mobs.empty():
-				for sm in near_pacifist_mobs:
-					var sp: Vector2 = sm[0]
-					var sv: Vector2 = sm[1]
-					var s1: Vector2 = sp + sv * 0.14
-					var s2: Vector2 = sp + sv * 0.28
-					var sclr: float = min(c1.distance_to(s1), c2.distance_to(s2))
-					var sclr0: float = c1.distance_to(sp)
-					if sclr0 < sclr:
-						sclr = sclr0
-					if sclr < min_mob_clr:
-						min_mob_clr = sclr
-					if sclr < 115.0:
-						var pen: float = (115.0 - sclr) / 115.0
-						mob_danger += 62.0 * pen * pen
-
-			# 结合落点热力场威胁 + 宏观安全区引导 + 方向连贯性防抖动
-			# 注意：仅和平主义者(prefer_perimeter)无法杀怪，需兼顾 _grid_total 与小怪实体净空，避免躲冲锋怪一头扎进 50 只小怪墙！
-			var cidx: int = _pos_to_gy(c2.y) * GRID_W + _pos_to_gx(c2.x)
-			var grid_maj: float = _grid_major[cidx]
-			var grid_pen: float = (grid_maj * 2.2 + _grid_total[cidx] * 2.4) if prefer_perimeter else (grid_maj * 2.2)
-			var mob_clr_bonus: float = (min(min_mob_clr, 180.0) * 0.65) if prefer_perimeter else 0.0
-			var score: float = min(min_proj_clr, 220.0) * 1.45 + min(min_maj_clr, 220.0) * 0.85 + mob_clr_bonus - proj_danger - maj_danger - mob_danger - grid_pen - wall_pen
-			if nav_dir.length_squared() > 0.1:
-				score += dvec.dot(nav_dir) * (24.0 if prefer_perimeter else (14.0 if near_projs.empty() else 7.0))
-			if _smooth_dir.length_squared() > 0.1:
-				score += dvec.dot(_smooth_dir.normalized()) * 16.0
-			score += dvec.dot((arena_center - pos).normalized()) * 5.0
-
+				var relative: Vector2 = mj[1] - motion
+				score -= 420.0 * _collision_cost(mj[0], relative, mj[2], 0.34)
+				score -= max(0.0, keep_distance - (mj[0] + relative * 0.34).length()) * 0.18
+			for sm in near_mobs:
+				var weight: float = 280.0 if prefer_perimeter else 120.0 * (1.0 - small_mob_ignore * 0.6)
+				score -= weight * _collision_cost(sm[0], sm[1] - motion, 88.0 if prefer_perimeter else 64.0, 0.25)
+			var idx: int = _pos_to_gy(end_pos.y) * GRID_W + _pos_to_gx(end_pos.x)
+			# Cap the coarse grid penalty. A crowded cell can still contain a safe gap.
+			score -= min(38.0, _grid_major[idx] * 0.9)
+			score += direction.dot(nav_dir) * (27.0 if _nav_mode == "heal" else 10.0)
+			score += direction.dot(_smooth_dir) * 20.0
+			if crowded or prefer_perimeter:
+				score += direction.dot(orbit) * 14.0 + direction.dot(toward_center) * 7.0
 			if score > best_score:
 				best_score = score
-				best_dir = dvec
+				best_dir = direction
 
-		_smooth_dir = _smooth_dir.linear_interpolate(best_dir, 0.42)
-		return _smooth_dir.normalized() if _smooth_dir.length() > 0.12 else best_dir
+		# Interpolation can turn a safe candidate into an untested collision.
+		_smooth_dir = best_dir
+		return best_dir
 
 	# 6. 无近身弹幕/大怪威胁：纯宏观热力场安全导航 / 安全捡材料 + 轻微防贴墙
 	var force := near_small_force

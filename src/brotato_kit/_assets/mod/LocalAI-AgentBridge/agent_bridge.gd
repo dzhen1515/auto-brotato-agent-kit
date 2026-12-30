@@ -1,7 +1,7 @@
 extends Node
 
 const LOG_NAME := "LocalAI-AgentBridge:TCP"
-const MOD_VERSION := "0.5.6"
+const MOD_VERSION := "0.5.7"
 const STEAM_DLCS := {"abyssal_terrors": 2868390, "primal_dread": 4498220}
 const ZONE_DLCS := {"zone_2": "abyssal_terrors", "zone_3": "primal_dread"}
 const PROTOCOL_VERSION := 1
@@ -1487,11 +1487,26 @@ func _export_player_overview() -> Dictionary:
 		"wave": int(run_data.get("current_wave")) if run_data.get("current_wave") != null else 0,
 		"danger": int(diff) if diff != null else 0,
 		"gold": _get_p0_gold(run_data),
+		"max_weapons": _get_p0_capacity(run_data),
 		"character": _get_p0_character(run_data),
 		"stats": _get_p0_stats(run_data),
 		"weapons": _get_p0_weapons(run_data),
 		"items": _get_p0_items(run_data)
 	}
+
+
+func _get_p0_capacity(run_data):
+	# The handshake describes the global default, before a character is selected.
+	if run_data.has_method("get_player_max_weapons"):
+		var limit = run_data.get_player_max_weapons(0)
+		if limit != null:
+			return int(limit)
+	var effects = run_data.get_player_effects(0) if run_data.has_method("get_player_effects") else null
+	if effects is Dictionary:
+		var slots = effects.get("weapon_slot", effects.get("weapon_slot".hash(), null))
+		if slots != null and int(slots) >= 0:
+			return int(slots)
+	return null
 
 
 func _get_p0_gold(run_data) -> int:
@@ -1634,7 +1649,7 @@ func _export_shop_state(shop: Node) -> Dictionary:
 
 	return {
 		"gold": gold,
-		"reroll_price": int(reroll_val) if reroll_val != null else 0,
+		"reroll_price": int(reroll_val) if reroll_val != null else null,
 		"slots": slots
 	}
 

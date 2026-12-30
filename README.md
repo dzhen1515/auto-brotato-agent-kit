@@ -5,12 +5,14 @@
 跨機器、跨 Harness（Claude Code / Cursor / Antigravity / Codex）可復用的自動通關 MCP 套件，支援原版 `v1.0`–`v1.2.0.8`（Steam 版）。
 Windows Steam `v1.2.0.8` 已實測自動開局、戰鬥、升級與購物。啟動後請確認 `setup --check --json` 回傳 `ready=true`。
 
+**0.5.7** 更新走位預測、角色武器容量與連續購買確認。危險 5 實測最佳紀錄為騎士完成 19 波，第 20 波陣亡。完整通關仍待驗證。詳見[實機紀錄與優化計畫](docs/OPTIMIZATION_PLAN.md)。
+
 | 項目 | 值 |
 | :--- | :--- |
 | GitHub 倉庫 | `auto-brotato-agent-kit` |
 | Python 套件名 | `brotato-agent-kit` |
 | CLI 指令 | `brotato-kit` |
-| 橋接器版本 | `LocalAI-AgentBridge v0.5.6`（AgentBridge Protocol v1） |
+| 橋接器版本 | `LocalAI-AgentBridge v0.5.7`（AgentBridge Protocol v1） |
 | Python | `>= 3.11`（`.python-version` 指定 `3.12`） |
 | 唯一第三方依賴 | `mcp>=2.3,<3`（僅 MCP stdio 伺服器使用） |
 
@@ -67,7 +69,7 @@ Windows Steam `v1.2.0.8` 已實測自動開局、戰鬥、升級與購物。啟�
              ▼                                    │  隨包離線 Wiki 語料        │
 ┌──────────────────────────┐                      │  595 篇 .md（純文本）      │
 │ LocalAI-AgentBridge      │                      │  零圖片／零向量化／零 GPU   │
-│ v0.5.6（Godot ModLoader）│                      └──────────────────────────┘
+│ v0.5.7（Godot ModLoader）│                      └──────────────────────────┘
 │ + 60Hz 威脅度熱力圖走位    │
 └────────────┬─────────────┘
              ▼
@@ -80,7 +82,7 @@ Windows Steam `v1.2.0.8` 已實測自動開局、戰鬥、升級與購物。啟�
 
 ## 四大核心能力
 
-### 1. `LocalAI-AgentBridge v0.5.6`（遊戲內橋接器）
+### 1. `LocalAI-AgentBridge v0.5.7`（遊戲內橋接器）
 
 - **AgentBridge Protocol v1**：本機 TCP NDJSON 通訊、**Token 認證**、**控制租約**、`client_id` **跨重連冪等**、`env_capabilities` 能力偵測（`max_weapons`、`dlc_ids`、`loaded_mods`）。
 - **60Hz 威脅度熱力圖自動走位**，參數可透過 `set_threat_config` 動態調整（如 `prefer_stationary`、`greed`、`kite_radius`、`prefer_perimeter`）。
@@ -200,6 +202,7 @@ uv build --wheel
 | [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md) | 安裝與除錯者 | 依賴清單、版本需求、原版遊戲與橋接器說明 |
 | [`docs/HARNESS_GUIDE.md`](docs/HARNESS_GUIDE.md) | 跨 Harness 使用者 | 各家自動發現檔、設定匯出、逾時與診斷指令 |
 | [`docs/EXTENSIBILITY.md`](docs/EXTENSIBILITY.md) | 拓展開發者／AI | `manage_extensions` 規格：kind、behavior hooks、macro |
+| [`docs/OPTIMIZATION_PLAN.md`](docs/OPTIMIZATION_PLAN.md) | 維護者 | 危險 5 實機紀錄、商店決策回放與優化驗收順序 |
 | [`skills/auto-brotato/SKILL.md`](skills/auto-brotato/SKILL.md) | Agent | 通關策略技能：啟動檢查、調度模式、W1–20 營運原則 |
 | [`src/brotato_kit/_assets/wiki/NOTICE.md`](src/brotato_kit/_assets/wiki/NOTICE.md) | 所有人 | 隨包 Wiki 語料來源與 CC BY-SA 授權說明 |
 

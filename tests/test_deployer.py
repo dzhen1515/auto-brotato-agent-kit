@@ -104,7 +104,7 @@ class TestDeployerAndPaths(unittest.TestCase):
             user_dir.mkdir(parents=True)
 
             res = deploy_mod(game_dir=game_dir, user_dir=user_dir, mute_game=True, check_running=False)
-            self.assertEqual(res["mod_version"], "0.5.6")
+            self.assertEqual(res["mod_version"], "0.5.7")
             self.assertTrue((game_dir / "mods" / "LocalAI-AgentBridge.zip").exists())
             self.assertTrue((user_dir / "mod_configs" / "LocalAI-AgentBridge.json").exists())
 

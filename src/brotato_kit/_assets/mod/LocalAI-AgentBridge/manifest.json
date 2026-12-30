@@ -1,7 +1,7 @@
 {
   "name": "AgentBridge",
   "namespace": "LocalAI",
-  "version_number": "0.5.6",
+  "version_number": "0.5.7",
   "description": "AgentBridge Protocol v1 (NDJSON, auth token, control lease, client_id seq idempotency, env_capabilities) + 60Hz Threat-Map Autopilot",
   "website_url": "",
   "dependencies": [],

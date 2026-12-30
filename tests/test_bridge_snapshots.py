@@ -3,7 +3,7 @@
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import Mock, call
+from unittest.mock import Mock, call, patch
 
 from brotato_kit.errors import E_INVALID_STATE, KitError
 from brotato_kit.macros import MacroRunner
@@ -81,6 +81,55 @@ class TestBridgeSnapshots(unittest.TestCase):
                 self.assertEqual((writes, deaths), ([], []))
                 self.assertIs(outcome["run_won"], result.get("run_won"))
 
+    def test_wave_20_can_end_without_a_shop(self):
+        for won in (True, False, None):
+            with self.subTest(won=won):
+                shops = [{"phase": "shop", "player": {"wave": w}} for w in range(1, 20)]
+                writes, result, _ = self.run_replay(
+                    *shops, shops[-1], {"phase": "game_over", "run_result": {
+                        "run_won": won, "wave_reached": 20, "is_retry_wave_screen": won is False,
+                    }},
+                )
+                self.assertEqual(result["waves_completed"], 20 if won else 19)
+                self.assertIs(result["run_won"], won)
+                self.assertEqual(writes.count(call("shop_action", {"action": "next_wave"})), 19)
+
+    def test_retry_screen_cannot_award_a_win(self):
+        _, result, deaths = self.run_replay({"phase": "game_over", "run_result": {
+            "run_won": True, "wave_reached": 15, "is_retry_wave_screen": True,
+        }})
+        self.assertIs(result["run_won"], False)
+        self.assertTrue(result["is_retry_wave_screen"])
+        self.assertEqual(result["waves_completed"], 0)
+        self.assertEqual(len(deaths), 1)
+
+    @patch("brotato_kit.runner.engine.time.sleep")
+    def test_consecutive_rewards_recheck_disabled_buttons_and_stale_cards(self, _sleep):
+        client = Mock(_lease_id=None)
+        runner = AutonomousRunner(job_id="awards", state_dir=self.root, client=client, params={})
+        first = {"action": "choose", "index": 2}
+        second = {"action": "choose", "index": 3}
+        changed = dict(self.upgrade, upgrades={"options": [{"index": 3, "id": "upgrade_lifesteal_2"}]})
+        client.write.side_effect = [None, KitError(E_INVALID_STATE, "upgrade_button_unavailable"), None]
+        runner._submit_reward(self.upgrade, first)
+        runner._submit_reward(self.upgrade, first)
+        runner._submit_reward(changed, second)
+        runner._submit_reward(changed, second)
+        self.assertEqual(client.write.call_args_list, [
+            call("decide_wave_reward", first), call("decide_wave_reward", second), call("decide_wave_reward", second),
+        ])
+        client.write.side_effect = KitError(E_INVALID_STATE, "invalid_upgrade_index")
+        with self.assertRaises(KitError):
+            runner._submit_reward(self.upgrade, first)
+
+    @patch("brotato_kit.runner.engine.time.sleep")
+    def test_empty_box_and_duplicate_box_are_not_accepted_twice(self, _sleep):
+        box = {"phase": "item_box", "player": self.player, "item_box": {"id": "item_padding"}}
+        writes, _, _ = self.run_replay(
+            {"phase": "item_box", "item_box": {"empty": True}}, box, box, {"phase": "game_over"},
+        )
+        self.assertEqual(writes, [call("decide_wave_reward", {"action": "take"})])
+
     def test_shop_reserves_gold_and_does_not_lock_a_planned_purchase(self):
         self.hooks(
             shop_lock_rule=[{"when": "gold < 30", "item_ids": ["item_padding", "item_turret"]}],
@@ -105,6 +154,54 @@ class TestBridgeSnapshots(unittest.TestCase):
             {"slot": 0, "id": "weapon_screwdriver_1", "price": 20},
         ]}}
         self.assertEqual(self.engine.decide_shop(state, CHAR, 3), [{"action": "buy", "slot": 0}, {"action": "next_wave"}])
+
+    @patch("brotato_kit.runner.engine.time.sleep")
+    def test_shop_waits_for_inventory_before_next_write(self, _sleep):
+        client = Mock(_lease_id=None)
+        runner = AutonomousRunner(job_id="purchases", state_dir=self.root, client=client, params={})
+        slots = [{"slot": 0, "id": "item_bag", "price": 35}, {"slot": 1, "id": "item_metal_plate", "price": 80}]
+
+        def snapshot(gold, remaining):
+            return {"phase": "shop", "player": {"wave": 9, "gold": gold},
+                    "shop": {"gold": gold, "slots": remaining}}
+
+        start = snapshot(422, slots)
+        bought = snapshot(387, slots[1:])
+        client.read.side_effect = [start, bought, snapshot(307, [])]
+        a, b, roll = {"action": "buy", "slot": 0}, {"action": "buy", "slot": 1}, {"action": "reroll"}
+        runner._execute_shop(start, [a, b, roll])
+        self.assertEqual(client.method_calls, [
+            call.write("shop_action", a), call.read("get_state"), call.read("get_state"),
+            call.write("shop_action", b), call.read("get_state"), call.write("shop_action", roll),
+        ])
+        client.reset_mock()
+        client.read.side_effect = [snapshot(387, [{"slot": 1, "id": "item_mouse"}])]
+        runner._execute_shop(start, [a, b])
+        client.write.assert_called_once_with("shop_action", a)
+
+    def test_failed_reload_uses_one_previous_snapshot_for_whole_shop(self):
+        state = {"phase": "shop", "player": self.player, "shop": {
+            "slots": [{"slot": 1, "id": "item_padding", "price": 40}],
+        }}
+        initial = self.engine.resolve_strategy(CHAR)
+        with patch.object(StrategyStore, "resolve", side_effect=[initial, ValueError("bad override")]) as resolve:
+            writes, result, _ = self.run_replay(state, {"phase": "game_over"})
+        self.assertEqual(resolve.call_count, 2)
+        self.assertEqual(result["strategy_version"], initial[1])
+        self.assertIn(call("shop_action", {"action": "buy", "slot": 1}), writes)
+
+    @patch("brotato_kit.runner.engine.time.sleep")
+    def test_unconfirmed_purchase_does_not_resend_or_leave_shop(self, _sleep):
+        client = Mock(_lease_id=None)
+        runner = AutonomousRunner(job_id="pending", state_dir=self.root, client=client, params={})
+        st = {"phase": "shop", "player": {"gold": 100}, "shop": {
+            "gold": 100, "slots": [{"slot": 0, "id": "item_cake", "price": 35}],
+        }}
+        client.read.return_value = st
+        buy = {"action": "buy", "slot": 0}
+        with self.assertRaises(KitError):
+            runner._execute_shop(st, [buy, {"action": "next_wave"}])
+        client.write.assert_called_once_with("shop_action", buy)
 
     def test_macro_and_behavior_use_bridge_inventory_and_combat_hp(self):
         self.hooks(item_box_override=[{

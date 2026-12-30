@@ -106,10 +106,36 @@ def _walk_validate_conditions(obj: Any) -> None:
             _walk_validate_conditions(item)
 
 
+def _validate_shop_budgets(economy: Any) -> None:
+    if not isinstance(economy, dict) or "shop_budget_by_wave" not in economy:
+        return
+    bands = economy["shop_budget_by_wave"]
+    if not isinstance(bands, dict):
+        raise KitError(STRATEGY_INVALID, "shop_budget_by_wave must be an object")
+    seen = []
+    for band, budget in bands.items():
+        match = re.fullmatch(r"W([1-9][0-9]*)-([1-9][0-9]*)", str(band))
+        if not match or not isinstance(budget, dict):
+            raise KitError(STRATEGY_INVALID, f"Invalid shop budget for {band}")
+        lo, hi = map(int, match.groups())
+        if hi < lo or any(lo <= end and hi >= start for start, end in seen):
+            raise KitError(STRATEGY_INVALID, f"Reversed or overlapping shop budget for {band}")
+        seen.append((lo, hi))
+        for key, val in budget.items():
+            if key == "weapons_first":
+                if not isinstance(val, bool):
+                    raise KitError(STRATEGY_INVALID, f"{band}.{key} must be boolean")
+            elif key not in {"max_rerolls", "max_cost", "reserve", "min_item_tier"} or type(val) is not int or val < 0:
+                raise KitError(STRATEGY_INVALID, f"Invalid shop budget {band}.{key}")
+        if not 1 <= budget.get("min_item_tier", 2) <= 5:
+            raise KitError(STRATEGY_INVALID, f"Invalid minimum item tier in {band}")
+
+
 def validate_strategy_schema(strategy: Dict[str, Any]) -> None:
     if not isinstance(strategy, dict):
         raise KitError(STRATEGY_INVALID, "Strategy must be a JSON object")
     _walk_validate_conditions(strategy)
+    _validate_shop_budgets(strategy.get("economy_rule"))
 
     cp = strategy.get("combat_policy_by_wave")
     if isinstance(cp, dict):

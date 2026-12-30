@@ -42,4 +42,4 @@ func _ready() -> void:
 	bridge.name = "AgentBridge"
 	bridge.pause_mode = Node.PAUSE_MODE_PROCESS
 	root.call_deferred("add_child", bridge)
-	ModLoaderLog.info("AgentBridge v0.5.6 scheduled on root.", LOG_NAME)
+	ModLoaderLog.info("AgentBridge v0.5.7 scheduled on root.", LOG_NAME)

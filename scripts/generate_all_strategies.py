@@ -692,7 +692,7 @@ CHARACTER_SPECS: List[Dict[str, Any]] = [
         "id": "character_knight", "name": "Knight (骑士)", "archetype": "melee",
         "positives": ["每 1 护甲 +2 近战伤害", "基础护甲 +3"], "negatives": ["仅限 2 阶及以上近战武器", "攻速修正 -50%", "收获修正 -80%"],
         "core_plan": "纯堆护甲转近战伤害（剑/长矛/尖刺盾/战锤），护甲既是防御又是双倍输出，配合最大生命与再生/吸血轻松硬扛双 Boss。",
-        "start_weapon": "weapon_sword_1", "weapons": ["weapon_sword", "weapon_spear", "weapon_spiky_shield", "weapon_hammer"],
+        "start_weapon": "weapon_sword_2", "weapons": ["weapon_sword", "weapon_spear", "weapon_spiky_shield", "weapon_hammer"],
         "weapon_reason": "剑与长矛完美放大护甲转化的超高近战伤害",
         "s_items": ["item_warrior_helmet", "item_metal_plate", "item_leather_vest", "item_exoskeleton", "item_stone_skin", "item_duct_tape", "item_coffee"],
         "a_items": ["item_boxing_glove", "item_vigilante_ring", "item_retromation_hoodie"],
@@ -798,8 +798,11 @@ CHARACTER_SPECS: List[Dict[str, Any]] = [
 
 def main() -> None:
     BASE_DIR.mkdir(parents=True, exist_ok=True)
-    # 1. Write all 47 new character strategies (keep existing 3 untouched)
-    existing_keep = {"character_entrepreneur", "character_pacifist", "character_streamer"}
+    # Hand-authored strategies include shop rules not represented by the template.
+    existing_keep = {
+        "character_entrepreneur", "character_pacifist", "character_streamer",
+        "character_multitasker", "character_knight",
+    }
     written = 0
     profiles_data = json.loads(PROFILES_PATH.read_text(encoding="utf-8"))
     profiles = profiles_data.setdefault("profiles", {})

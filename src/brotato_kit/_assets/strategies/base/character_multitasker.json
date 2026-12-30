@@ -9,7 +9,7 @@
     "negatives": [
       "每拥有 1 把武器伤害 -5%"
     ],
-    "core_plan": "12 把木棍无脑滚雪球：每把木棍自带原始羁绊与同武器固定近战伤害加成，12 把木棍指数级碾压 -5% 伤害惩罚。"
+    "core_plan": "优先凑齐木棍，同类武器增加基础伤害。用攻速、伤害百分比和吸血维持清怪与续航。"
   },
   "economy_rule": {
     "mode": "balanced_spend",
@@ -24,6 +24,39 @@
       "W5-10": 4,
       "W11-15": 4,
       "W16-20": 4
+    },
+    "shop_budget_by_wave": {
+      "W1-2": {
+        "max_rerolls": 6,
+        "max_cost": 8,
+        "reserve": 12,
+        "weapons_first": true,
+        "min_item_tier": 5
+      },
+      "W3-5": {
+        "max_rerolls": 5,
+        "max_cost": 12,
+        "reserve": 16,
+        "weapons_first": true,
+        "min_item_tier": 4
+      },
+      "W6-10": {
+        "max_rerolls": 5,
+        "max_cost": 24,
+        "reserve": 24,
+        "weapons_first": true,
+        "min_item_tier": 3
+      },
+      "W11-18": {
+        "max_rerolls": 4,
+        "max_cost": 42,
+        "reserve": 42
+      },
+      "W19-20": {
+        "max_rerolls": 6,
+        "max_cost": 60,
+        "reserve": 30
+      }
     }
   },
   "weapon_priority_by_wave": {
@@ -36,7 +69,7 @@
             "weapon_stick"
           ],
           "max_count": 12,
-          "reason": "12 把木棍互相提供巨额固定近战伤害，完全无视武器数量惩罚"
+          "reason": "同类木棍叠加基础伤害，仍受伤害百分比影响。"
         }
       ],
       "target_total_weapons": 6,
@@ -52,7 +85,7 @@
             "weapon_stick"
           ],
           "max_count": 12,
-          "reason": "12 把木棍互相提供巨额固定近战伤害，完全无视武器数量惩罚"
+          "reason": "同类木棍叠加基础伤害，仍受伤害百分比影响。"
         }
       ],
       "target_total_weapons": 12,
@@ -68,7 +101,7 @@
             "weapon_stick"
           ],
           "max_count": 12,
-          "reason": "12 把木棍互相提供巨额固定近战伤害，完全无视武器数量惩罚"
+          "reason": "同类木棍叠加基础伤害，仍受伤害百分比影响。"
         }
       ],
       "target_total_weapons": 12,
@@ -84,7 +117,7 @@
             "weapon_stick"
           ],
           "max_count": 12,
-          "reason": "12 把木棍互相提供巨额固定近战伤害，完全无视武器数量惩罚"
+          "reason": "同类木棍叠加基础伤害，仍受伤害百分比影响。"
         }
       ],
       "target_total_weapons": 12,
@@ -111,332 +144,545 @@
     ],
     "W1-4": {
       "S_must_buy": [
-        "item_coffee",
-        "item_warrior_helmet",
-        "item_retromation_hoodie",
-        "item_boxing_glove",
-        "item_vigilante_ring",
-        "item_tardigrade",
-        "item_leather_vest",
-        "item_duct_tape",
         "item_cake",
-        "item_potato"
+        "item_butterfly",
+        "item_missile",
+        "item_head_injury",
+        "item_cyclops_worm",
+        "item_beanie",
+        "item_whetstone",
+        "item_alien_worm",
+        "item_broken_mouth",
+        "item_shady_potion",
+        "item_ritual",
+        "item_black_belt",
+        "item_gummy_berserker",
+        "item_weird_food",
+        "item_lemonade",
+        "item_fruit_basket",
+        "item_cute_monkey",
+        "item_lumberjack_shirt",
+        "item_clover",
+        "item_propeller_hat",
+        "item_recycling_machine",
+        "item_lost_duck"
       ],
       "A_strong": [
-        "item_tree",
-        "item_coupon",
-        "item_sunglasses",
-        "item_sifds_relic",
         "item_baby_gecko",
         "item_alien_tongue",
-        "item_cute_monkey",
-        "item_baby_elephant",
-        "item_metal_detector",
+        "item_sifds_relic",
         "item_starfish",
-        "item_medikit",
-        "item_fairy",
-        "item_plant"
+        "item_garden",
+        "item_plant",
+        "item_mushroom",
+        "item_little_frog",
+        "item_sunglasses"
       ],
       "B_conditional": [
         {
           "id": "item_terrified_onion",
-          "cond": "speed < 18",
-          "tier": 3
+          "cond": "speed < 24",
+          "tier": 4
         },
         {
           "id": "item_running_shoes",
-          "cond": "speed < 20",
-          "tier": 3
+          "cond": "speed < 24",
+          "tier": 4
         },
         {
           "id": "item_wings",
           "cond": "speed < 24",
-          "tier": 3
+          "tier": 4
+        },
+        {
+          "id": "item_helmet",
+          "cond": "speed >= 8",
+          "tier": 4
         },
         {
           "id": "item_metal_plate",
-          "cond": "speed >= 12",
-          "tier": 3
+          "cond": "speed >= 13",
+          "tier": 4
         },
         {
           "id": "item_warrior_helmet",
-          "cond": "speed >= 15",
-          "tier": 3
+          "cond": "speed >= 13",
+          "tier": 4
         },
         {
           "id": "item_ghost_outfit",
-          "cond": "armor >= 6",
+          "cond": "armor >= 6 and dodge < 54",
+          "tier": 3
+        },
+        {
+          "id": "item_gambling_token",
+          "cond": "armor >= 8 and dodge < 54",
+          "tier": 3
+        },
+        {
+          "id": "item_blindfold",
+          "cond": "dodge < 55",
+          "tier": 3
+        },
+        {
+          "id": "item_injection",
+          "cond": "max_hp >= 45",
+          "tier": 3
+        },
+        {
+          "id": "item_alien_baby",
+          "cond": "speed >= 18",
           "tier": 2
         }
+      ],
+      "S_plus_must_buy": [
+        "item_anvil",
+        "item_medal",
+        "item_exoskeleton",
+        "item_cape",
+        "item_adrenaline",
+        "item_rip_and_tear",
+        "item_tardigrade",
+        "item_cloak",
+        "item_potato",
+        "item_leather_vest",
+        "item_coffee",
+        "item_duct_tape",
+        "item_alien_magic",
+        "item_bat",
+        "item_blood_leech",
+        "item_silver_bullet",
+        "item_dangerous_bunny",
+        "item_metal_detector",
+        "item_coupon",
+        "item_vigilante_ring",
+        "item_bag",
+        "item_scar",
+        "item_tree"
       ]
     },
     "W5-10": {
       "S_must_buy": [
-        "item_coffee",
-        "item_warrior_helmet",
-        "item_retromation_hoodie",
-        "item_boxing_glove",
-        "item_vigilante_ring",
-        "item_tardigrade",
-        "item_leather_vest",
-        "item_duct_tape",
         "item_cake",
-        "item_potato",
-        "item_exoskeleton",
-        "item_cloak",
-        "item_cape",
-        "item_medikit",
-        "item_fairy",
-        "item_plant",
-        "item_mushroom"
+        "item_butterfly",
+        "item_missile",
+        "item_head_injury",
+        "item_cyclops_worm",
+        "item_beanie",
+        "item_whetstone",
+        "item_alien_worm",
+        "item_broken_mouth",
+        "item_shady_potion",
+        "item_ritual",
+        "item_black_belt",
+        "item_gummy_berserker",
+        "item_weird_food",
+        "item_lemonade",
+        "item_fruit_basket",
+        "item_cute_monkey",
+        "item_lumberjack_shirt",
+        "item_clover",
+        "item_propeller_hat",
+        "item_recycling_machine",
+        "item_lost_duck"
       ],
       "A_strong": [
-        "item_tree",
-        "item_coupon",
-        "item_sunglasses",
-        "item_sifds_relic",
         "item_baby_gecko",
         "item_alien_tongue",
-        "item_cute_monkey",
-        "item_baby_elephant",
-        "item_metal_detector",
-        "item_starfish"
+        "item_sifds_relic",
+        "item_starfish",
+        "item_garden",
+        "item_plant",
+        "item_mushroom",
+        "item_little_frog",
+        "item_sunglasses"
       ],
       "B_conditional": [
         {
           "id": "item_terrified_onion",
-          "cond": "speed < 18",
-          "tier": 3
+          "cond": "speed < 24",
+          "tier": 4
         },
         {
           "id": "item_running_shoes",
-          "cond": "speed < 20",
-          "tier": 3
+          "cond": "speed < 24",
+          "tier": 4
         },
         {
           "id": "item_wings",
           "cond": "speed < 24",
-          "tier": 3
+          "tier": 4
+        },
+        {
+          "id": "item_helmet",
+          "cond": "speed >= 8",
+          "tier": 4
         },
         {
           "id": "item_metal_plate",
-          "cond": "speed >= 12",
-          "tier": 3
+          "cond": "speed >= 13",
+          "tier": 4
         },
         {
           "id": "item_warrior_helmet",
-          "cond": "speed >= 15",
-          "tier": 3
+          "cond": "speed >= 13",
+          "tier": 4
         },
         {
           "id": "item_ghost_outfit",
-          "cond": "armor >= 6",
+          "cond": "armor >= 6 and dodge < 54",
+          "tier": 3
+        },
+        {
+          "id": "item_gambling_token",
+          "cond": "armor >= 8 and dodge < 54",
+          "tier": 3
+        },
+        {
+          "id": "item_blindfold",
+          "cond": "dodge < 55",
+          "tier": 3
+        },
+        {
+          "id": "item_injection",
+          "cond": "max_hp >= 45",
+          "tier": 3
+        },
+        {
+          "id": "item_alien_baby",
+          "cond": "speed >= 18",
           "tier": 2
         }
+      ],
+      "S_plus_must_buy": [
+        "item_anvil",
+        "item_medal",
+        "item_exoskeleton",
+        "item_cape",
+        "item_adrenaline",
+        "item_rip_and_tear",
+        "item_tardigrade",
+        "item_cloak",
+        "item_potato",
+        "item_leather_vest",
+        "item_coffee",
+        "item_duct_tape",
+        "item_alien_magic",
+        "item_bat",
+        "item_blood_leech",
+        "item_silver_bullet",
+        "item_dangerous_bunny",
+        "item_metal_detector",
+        "item_coupon",
+        "item_vigilante_ring",
+        "item_bag",
+        "item_scar",
+        "item_tree"
       ]
     },
     "W11-15": {
       "S_must_buy": [
-        "item_coffee",
-        "item_warrior_helmet",
-        "item_retromation_hoodie",
-        "item_boxing_glove",
-        "item_vigilante_ring",
-        "item_tardigrade",
-        "item_leather_vest",
-        "item_duct_tape",
         "item_cake",
-        "item_potato",
-        "item_exoskeleton",
-        "item_cloak",
-        "item_cape",
-        "item_chameleon",
-        "item_adrenaline",
-        "item_jellyshield",
+        "item_butterfly",
+        "item_missile",
+        "item_head_injury",
+        "item_cyclops_worm",
+        "item_beanie",
+        "item_whetstone",
+        "item_tree",
+        "item_alien_worm",
+        "item_broken_mouth",
+        "item_shady_potion",
+        "item_ritual",
+        "item_black_belt",
+        "item_gummy_berserker",
+        "item_weird_food",
+        "item_lemonade",
+        "item_fruit_basket",
+        "item_cute_monkey",
+        "item_acid",
         "item_medikit",
-        "item_fairy",
-        "item_plant",
-        "item_mushroom",
-        "item_vampire_tooth",
-        "item_tentacle"
+        "item_tentacle",
+        "item_boxing_glove",
+        "item_snail",
+        "item_ugly_tooth"
       ],
       "A_strong": [
-        "item_tree",
-        "item_coupon",
-        "item_sunglasses",
-        "item_sifds_relic",
         "item_baby_gecko",
         "item_alien_tongue",
-        "item_cute_monkey",
-        "item_baby_elephant",
-        "item_metal_detector",
-        "item_starfish"
+        "item_sifds_relic",
+        "item_starfish",
+        "item_garden",
+        "item_plant",
+        "item_mushroom",
+        "item_little_frog",
+        "item_sunglasses"
       ],
       "B_conditional": [
         {
           "id": "item_terrified_onion",
-          "cond": "speed < 18",
-          "tier": 3
+          "cond": "speed < 24",
+          "tier": 4
         },
         {
           "id": "item_running_shoes",
-          "cond": "speed < 20",
-          "tier": 3
+          "cond": "speed < 24",
+          "tier": 4
         },
         {
           "id": "item_wings",
           "cond": "speed < 24",
-          "tier": 3
+          "tier": 4
+        },
+        {
+          "id": "item_helmet",
+          "cond": "speed >= 8",
+          "tier": 4
         },
         {
           "id": "item_metal_plate",
-          "cond": "speed >= 12",
-          "tier": 3
+          "cond": "speed >= 13",
+          "tier": 4
         },
         {
           "id": "item_warrior_helmet",
-          "cond": "speed >= 15",
-          "tier": 3
+          "cond": "speed >= 13",
+          "tier": 4
         },
         {
           "id": "item_ghost_outfit",
-          "cond": "armor >= 6",
+          "cond": "armor >= 6 and dodge < 54",
+          "tier": 3
+        },
+        {
+          "id": "item_gambling_token",
+          "cond": "armor >= 8 and dodge < 54",
+          "tier": 3
+        },
+        {
+          "id": "item_blindfold",
+          "cond": "dodge < 55",
+          "tier": 3
+        },
+        {
+          "id": "item_injection",
+          "cond": "max_hp >= 45",
+          "tier": 3
+        },
+        {
+          "id": "item_alien_baby",
+          "cond": "speed >= 18",
           "tier": 2
         }
+      ],
+      "S_plus_must_buy": [
+        "item_anvil",
+        "item_medal",
+        "item_exoskeleton",
+        "item_cape",
+        "item_adrenaline",
+        "item_rip_and_tear",
+        "item_tardigrade",
+        "item_cloak",
+        "item_potato",
+        "item_leather_vest",
+        "item_coffee",
+        "item_duct_tape",
+        "item_alien_magic",
+        "item_bat",
+        "item_blood_leech",
+        "item_silver_bullet"
       ]
     },
     "W16-20": {
       "S_must_buy": [
-        "item_coffee",
-        "item_warrior_helmet",
-        "item_retromation_hoodie",
-        "item_boxing_glove",
-        "item_vigilante_ring",
-        "item_tardigrade",
-        "item_leather_vest",
-        "item_duct_tape",
         "item_cake",
-        "item_potato",
-        "item_exoskeleton",
-        "item_cloak",
-        "item_cape",
-        "item_chameleon",
-        "item_adrenaline",
-        "item_jellyshield",
+        "item_butterfly",
+        "item_missile",
+        "item_head_injury",
+        "item_cyclops_worm",
+        "item_beanie",
+        "item_whetstone",
+        "item_tree",
+        "item_alien_worm",
+        "item_broken_mouth",
+        "item_shady_potion",
+        "item_ritual",
+        "item_black_belt",
+        "item_gummy_berserker",
+        "item_weird_food",
+        "item_lemonade",
+        "item_fruit_basket",
+        "item_cute_monkey",
+        "item_acid",
         "item_medikit",
-        "item_fairy",
-        "item_plant",
-        "item_mushroom",
-        "item_vampire_tooth",
-        "item_tentacle"
+        "item_tentacle",
+        "item_boxing_glove",
+        "item_snail",
+        "item_ugly_tooth"
       ],
       "A_strong": [
-        "item_tree",
-        "item_coupon",
-        "item_sunglasses",
-        "item_sifds_relic",
         "item_baby_gecko",
         "item_alien_tongue",
-        "item_cute_monkey",
-        "item_baby_elephant",
-        "item_metal_detector",
-        "item_starfish"
+        "item_sifds_relic",
+        "item_starfish",
+        "item_garden",
+        "item_plant",
+        "item_mushroom",
+        "item_little_frog",
+        "item_sunglasses"
       ],
       "B_conditional": [
         {
           "id": "item_terrified_onion",
-          "cond": "speed < 18",
-          "tier": 3
+          "cond": "speed < 24",
+          "tier": 4
         },
         {
           "id": "item_running_shoes",
-          "cond": "speed < 20",
-          "tier": 3
+          "cond": "speed < 24",
+          "tier": 4
         },
         {
           "id": "item_wings",
           "cond": "speed < 24",
-          "tier": 3
+          "tier": 4
+        },
+        {
+          "id": "item_helmet",
+          "cond": "speed >= 8",
+          "tier": 4
         },
         {
           "id": "item_metal_plate",
-          "cond": "speed >= 12",
-          "tier": 3
+          "cond": "speed >= 13",
+          "tier": 4
         },
         {
           "id": "item_warrior_helmet",
-          "cond": "speed >= 15",
-          "tier": 3
+          "cond": "speed >= 13",
+          "tier": 4
         },
         {
           "id": "item_ghost_outfit",
-          "cond": "armor >= 6",
+          "cond": "armor >= 6 and dodge < 54",
+          "tier": 3
+        },
+        {
+          "id": "item_gambling_token",
+          "cond": "armor >= 8 and dodge < 54",
+          "tier": 3
+        },
+        {
+          "id": "item_blindfold",
+          "cond": "dodge < 55",
+          "tier": 3
+        },
+        {
+          "id": "item_injection",
+          "cond": "max_hp >= 45",
+          "tier": 3
+        },
+        {
+          "id": "item_alien_baby",
+          "cond": "speed >= 18",
           "tier": 2
         }
+      ],
+      "S_plus_must_buy": [
+        "item_anvil",
+        "item_medal",
+        "item_exoskeleton",
+        "item_cape",
+        "item_adrenaline",
+        "item_rip_and_tear",
+        "item_tardigrade",
+        "item_cloak",
+        "item_potato",
+        "item_leather_vest",
+        "item_coffee",
+        "item_duct_tape",
+        "item_alien_magic",
+        "item_bat",
+        "item_blood_leech",
+        "item_silver_bullet"
       ]
     }
   },
   "upgrade_stat_priority_by_wave": {
     "W1-4": {
       "order": [
-        "stat_percent_damage",
+        "stat_armor",
         "stat_attack_speed",
         "stat_max_hp",
-        "stat_armor",
-        "stat_melee_damage"
+        "stat_lifesteal",
+        "stat_speed",
+        "stat_dodge",
+        "stat_percent_damage"
       ],
       "targets": {
         "stat_max_hp": 32,
         "stat_armor": 5,
-        "stat_speed": 10
+        "stat_speed": 10,
+        "stat_lifesteal": 4,
+        "stat_attack_speed": 15
       }
     },
     "W5-10": {
       "order": [
-        "stat_percent_damage",
-        "stat_max_hp",
         "stat_armor",
         "stat_dodge",
         "stat_lifesteal",
-        "stat_attack_speed"
+        "stat_attack_speed",
+        "stat_max_hp",
+        "stat_speed",
+        "stat_percent_damage"
       ],
       "targets": {
         "stat_max_hp": 60,
         "stat_armor": 12,
         "stat_dodge": 35,
-        "stat_speed": 16
+        "stat_speed": 16,
+        "stat_lifesteal": 8,
+        "stat_attack_speed": 25
       }
     },
     "W11-15": {
       "order": [
-        "stat_max_hp",
         "stat_armor",
+        "stat_lifesteal",
         "stat_dodge",
-        "stat_percent_damage",
+        "stat_max_hp",
         "stat_attack_speed",
-        "stat_speed"
+        "stat_speed",
+        "stat_percent_damage"
       ],
       "targets": {
         "stat_max_hp": 85,
         "stat_armor": 18,
         "stat_dodge": 50,
-        "stat_speed": 20
+        "stat_speed": 20,
+        "stat_lifesteal": 10,
+        "stat_attack_speed": 40
       }
     },
     "W16-20": {
       "order": [
-        "stat_max_hp",
         "stat_armor",
+        "stat_lifesteal",
         "stat_dodge",
-        "stat_percent_damage",
+        "stat_max_hp",
         "stat_attack_speed",
-        "stat_speed"
+        "stat_speed",
+        "stat_percent_damage"
       ],
       "targets": {
         "stat_max_hp": 105,
         "stat_armor": 22,
         "stat_dodge": 60,
-        "stat_speed": 22
+        "stat_speed": 22,
+        "stat_lifesteal": 12,
+        "stat_attack_speed": 50
       }
     }
   },
@@ -444,44 +690,44 @@
     "W1-4": {
       "aggression": 0.7,
       "kite_radius": 185,
-      "greed": 0.65,
+      "greed": 0.95,
       "tree_priority": 0.3,
       "prefer_stationary": false,
       "small_mob_ignore": 0.8,
-      "mat_major_threat_limit": 5.5,
+      "mat_major_threat_limit": 6,
       "stationary_threat_limit": 3.0,
       "prefer_perimeter": false
     },
     "W5-10": {
       "aggression": 0.65,
       "kite_radius": 205,
-      "greed": 0.55,
+      "greed": 0.92,
       "tree_priority": 0.25,
       "prefer_stationary": false,
       "small_mob_ignore": 0.75,
-      "mat_major_threat_limit": 4.8,
+      "mat_major_threat_limit": 6,
       "stationary_threat_limit": 2.6,
       "prefer_perimeter": false
     },
     "W11-15": {
       "aggression": 0.5,
       "kite_radius": 250,
-      "greed": 0.4,
+      "greed": 0.8,
       "tree_priority": 0.12,
       "prefer_stationary": false,
       "small_mob_ignore": 0.65,
-      "mat_major_threat_limit": 3.8,
+      "mat_major_threat_limit": 6,
       "stationary_threat_limit": 2.2,
       "prefer_perimeter": false
     },
     "W16-20": {
       "aggression": 0.4,
       "kite_radius": 285,
-      "greed": 0.3,
+      "greed": 0.75,
       "tree_priority": 0.08,
       "prefer_stationary": false,
       "small_mob_ignore": 0.6,
-      "mat_major_threat_limit": 3.0,
+      "mat_major_threat_limit": 6,
       "stationary_threat_limit": 2.0,
       "prefer_perimeter": false
     },
@@ -497,7 +743,7 @@
         20
       ],
       "kite_radius": 300,
-      "greed": 0.25
+      "greed": 0.6
     }
   }
 }
