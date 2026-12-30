@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import os
-import shutil
 import sqlite3
 import subprocess
 import sys
@@ -11,7 +10,7 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from . import MOD_ID
+from . import MOD_ID, __version__
 from .adapters import merge_user_json_mcp_config
 from .config import KitConfig
 from .errors import KitError
@@ -171,26 +170,25 @@ def run_setup(
         }
     )
 
-    # 4. game_closed
+    # 4. An already deployed bridge does not require a running game to be closed.
+    dups = find_duplicate_agent_bridge_mods(bdir, wdir)
+    deployed_ver = _read_mod_zip_version(dups[0]) if dups else None
+    mod_ok = deployed_ver == __version__
     running = is_brotato_running()
+    needs_close = running and not mod_ok
     steps.append(
         {
             "id": "game_closed",
-            "status": "todo" if running else "ok",
+            "status": "todo" if needs_close else "ok",
             "detail": "Brotato is running" if running else "Brotato is closed",
-            "next_action": "Close Brotato before deploying mod" if running else "",
-            "needs_user": running,
+            "next_action": "Close Brotato before deploying mod" if needs_close else "",
+            "needs_user": needs_close,
             "needs_restart": None,
         }
     )
 
     # 5. mod_deployed (verify BOTH existence AND version == __version__: P0-13)
-    from . import __version__
-
-    dups = find_duplicate_agent_bridge_mods(bdir, wdir)
-    deployed_ver = _read_mod_zip_version(dups[0]) if dups else None
-    mod_ok = len(dups) >= 1 and deployed_ver == __version__
-    if not mod_ok and not check_only and yes and bdir and not running:
+    if not mod_ok and not check_only and yes and bdir and not running and len(dups) <= 1:
         deploy_mod(game_dir=bdir, user_dir=udir, port=cfg.port, check_running=False)
         dups = find_duplicate_agent_bridge_mods(bdir, wdir)
         deployed_ver = _read_mod_zip_version(dups[0]) if dups else None
@@ -224,15 +222,25 @@ def run_setup(
     h_detail = f"harness={harness} (project-scoped .mcp.json/.cursor/mcp.json ready)"
     h_next = ""
     h_restart = None
-    if harness == "antigravity" and cfg.project_root:
+    if harness == "antigravity" and not cfg.project_root:
+        h_status = "fail"
+        h_detail = "Cannot locate the Brotato Agent Kit project"
+        h_next = "Run setup from the cloned project directory"
+    elif harness == "antigravity":
         agy_cfg = Path.home() / ".gemini" / "config" / "mcp_config.json"
-        if not check_only and yes:
-            merge_user_json_mcp_config(agy_cfg, cfg.project_root)
-            h_detail = f"Merged brotato-* into {agy_cfg}"
-            h_restart = "harness"
-        else:
-            h_status = "todo"
-            h_next = "Run `uv run brotato-kit setup --harness antigravity --yes` to merge brotato-* into ~/.gemini/config/mcp_config.json"
+        h_detail = str(agy_cfg)
+        try:
+            merge = merge_user_json_mcp_config(agy_cfg, cfg.project_root, check_only=check_only or not yes)
+            if merge["updated"]:
+                h_detail = f"Merged brotato-* into {agy_cfg}"
+                h_restart = "harness"
+            elif merge["changed"]:
+                h_status = "todo"
+                h_next = "Run `uv run brotato-kit setup --harness antigravity --yes` to merge brotato-* into ~/.gemini/config/mcp_config.json"
+        except KitError as exc:
+            h_status = "fail"
+            h_detail = exc.message
+            h_next = exc.hint or "Check the JSON structure before retrying setup."
     steps.append({"id": "harness_config", "status": h_status, "detail": h_detail, "next_action": h_next, "needs_user": h_status != "ok", "needs_restart": h_restart})
 
     # 8. rag_lite_index
@@ -273,5 +281,5 @@ def run_setup(
         }
     )
 
-    ready = all(s["status"] == "ok" for s in steps if s["id"] != "game_closed")
+    ready = all(s["status"] == "ok" for s in steps)
     return {"ready": ready, "steps": steps}

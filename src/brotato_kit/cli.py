@@ -5,10 +5,8 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import subprocess
 import sys
 import webbrowser
-from pathlib import Path
 from typing import List, Optional
 
 from . import BROTATO_APP_ID, __version__
@@ -43,7 +41,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     # deploy-mod / undeploy-mod
     p_dep = sub.add_parser("deploy-mod", help="Build, validate, and deploy LocalAI-AgentBridge.zip")
     p_dep.add_argument("--mute-game", action="store_true", default=None)
-    p_dep.add_argument("--port", type=int, default=18888)
+    p_dep.add_argument("--port", type=int)
     p_undep = sub.add_parser("undeploy-mod", help="Remove deployed LocalAI-AgentBridge.zip")
     p_undep.add_argument("--restore-backup", action="store_true")
 
@@ -74,7 +72,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     args = parser.parse_args(argv)
 
     try:
-        cfg = load_config(cli_overrides={"state_dir": args.state_dir, "game_dir": args.game_dir, "steam_dir": args.steam_dir})
+        cfg = load_config(cli_overrides={
+            "state_dir": args.state_dir, "game_dir": args.game_dir, "steam_dir": args.steam_dir,
+            "port": getattr(args, "port", None),
+        })
         if args.cmd == "setup":
             res = run_setup(cfg, check_only=args.check, yes=args.yes, harness=args.harness)
             print(json.dumps(res, ensure_ascii=False, indent=2))
@@ -86,7 +87,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             return 0 if res["ok"] else 1
 
         if args.cmd == "deploy-mod":
-            res = deploy_mod(game_dir=cfg.game_dir, steam_dir=cfg.steam_dir, user_dir=cfg.user_dir, mute_game=args.mute_game, port=args.port)
+            res = deploy_mod(game_dir=cfg.game_dir, steam_dir=cfg.steam_dir, user_dir=cfg.user_dir, mute_game=args.mute_game, port=cfg.port)
             print(json.dumps(res, ensure_ascii=False, indent=2))
             return 0
 
