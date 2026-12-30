@@ -287,11 +287,7 @@ class TestExtensibilityUpgrade(unittest.TestCase):
         self.assertEqual(plugins.apply_death_hooks([Hook()], {"w": 1}, {}), {"w": 1})
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
-class TestExtensibilityUpgrade(unittest.TestCase):
+class TestExtensionWorkflows(unittest.TestCase):
     def test_schema_self_discovery(self) -> None:
         from brotato_kit.ext_schema import describe_schema
 
@@ -361,3 +357,7 @@ class TestExtensibilityUpgrade(unittest.TestCase):
             self.assertTrue(res["stopped"].startswith("stop_if"))
             with self.assertRaises(KitError):
                 runner.run(loaded, state=st, execute=True)
+
+
+if __name__ == "__main__":
+    unittest.main()
